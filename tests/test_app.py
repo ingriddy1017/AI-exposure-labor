@@ -19,7 +19,7 @@ def headline(app):
 def test_default_is_preferred_spec(at):
     h = headline(at)
     assert h["Effect on employment"] == "+1.6%"
-    assert next(v for k, v in h.items() if k.startswith("Pre-trend")).startswith("✅")
+    assert next(v for k, v in h.items() if k.startswith("Pre-trend")) == "Pass"
 
 
 @pytest.mark.parametrize("key,value", [("estimator", "twfe"), ("estimator", "family"), ("estimator", "trend"),

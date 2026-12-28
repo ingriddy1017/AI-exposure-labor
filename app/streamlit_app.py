@@ -25,7 +25,8 @@ PINK, BLUE, PURPLE, GREEN = "#da467d", "#0485d1", "#a00498", "#048243"
 INK, MUTED, GRID = "#1f1f2e", "#5c6070", "#e6e3ef"
 FONT = dict(family="Inter, Segoe UI, Helvetica, Arial, sans-serif", size=13, color=INK)
 
-st.set_page_config(page_title="AI exposure & the labor market", page_icon="📊", layout="wide")
+st.set_page_config(page_title="AI exposure & the labor market", page_icon=str(Path(__file__).with_name("blank_icon.png")),
+                   layout="wide")
 
 
 # ── cached computation ──────────────────────────────────────────────────────────────────────────
@@ -245,8 +246,7 @@ with st.sidebar:
         covs = tuple(st.multiselect("Match on (pre-2022 only)", list(PS_COVARIATES), format_func=PS_COVARIATES.get,
                                     key="covs", help="Pre-ChatGPT characteristics the reweighting balances."))
         if not covs:
-            st.warning("Pick at least one characteristic to match on. Until you do, all four are used.",
-                       icon=":material/info:")
+            st.warning("Pick at least one characteristic to match on. Until you do, all four are used.")
             covs = DEFAULT.ps_covariates
 
     st.button("Reset to preferred specification", width="stretch", on_click=reset_all)
@@ -275,8 +275,7 @@ try:
         r = run(spec_key(spec))
 except Exception as exc:                                   # e.g. a sample too small to estimate
     st.error(f"This combination can't be estimated ({exc}). The sample is probably too small: drop fewer job "
-             "families, use the median split, or press **Reset to preferred specification** in the sidebar.",
-             icon=":material/error:")
+             "families, use the median split, or press **Reset to preferred specification** in the sidebar.")
     st.stop()
 
 unit_word = "per 1 SD of exposure" if not binary else "exposed vs. comparison"
@@ -286,7 +285,7 @@ c1.metric(f"Effect on {OUTCOMES[outcome].lower()}", f"{r.pct:+.1f}%", help=f"Rel
 c2.metric("95% confidence interval", f"{r.pct_ci[0]:+.1f}% to {r.pct_ci[1]:+.1f}%",
           help="Standard errors clustered by occupation.")
 c3.metric("p-value", f"{r.p:.3f}")
-c4.metric(f"Pre-trend test (p = {r.pretrend_p:.2f})", "✅ Pass" if pre_ok else "⚠️ Fail",
+c4.metric(f"Pre-trend test (p = {r.pretrend_p:.2f})", "Pass" if pre_ok else "Fail",
           help="Joint test that the exposed–comparison gap was flat in 2019, 2020 and 2021. "
                "A failure means the comparison group was already on a different path, so the estimate "
                "is not a credible causal effect.")
@@ -310,7 +309,7 @@ st.info(f"**{spec.label()}.** {verdict}  \n"
         f"Sample: {r.n_units} occupations" + (f" ({r.n_treated} exposed, {r.n_control} comparison)" if binary else "")
         + f", {r.n_obs:,} occupation-years.")
 
-with st.expander("New here? A one-minute guide", expanded=ss.get("first_visit", False), icon=":material/school:"):
+with st.expander("New here? A one-minute guide", expanded=ss.get("first_visit", False)):
     st.markdown(
         "**The question.** When ChatGPT launched, did jobs whose tasks overlap most with AI lose employment or "
         "pay compared with similar jobs that overlap less?\n\n"
@@ -362,7 +361,7 @@ with share:
     else:
         st.caption("The address bar now encodes these settings; copy it to share this exact view.")
 with dl:
-    st.download_button("Download results (CSV)", results_csv(spec, r), width="stretch", icon=":material/download:",
+    st.download_button("Download results (CSV)", results_csv(spec, r), width="stretch",
                        file_name=f"ai_exposure_{OUT_CODE[spec.outcome]}_{spec.estimator}.csv", mime="text/csv")
 
 tabs = st.tabs(["Event study", "Raw trends", "Dose-response", "Balance & overlap", "By job family",
@@ -464,7 +463,7 @@ with tabs[3]:
         st.write("How similar are the groups **before** ChatGPT? Standardized differences below 0.1 are "
                  "conventionally treated as balanced. The two held-out rows were *not* used to build the "
                  "weights, so balancing them is genuine evidence, not a mechanical result.")
-        bal["Balanced after weighting?"] = np.where(bal["Std. diff (weighted)"].abs() < 0.1, "✅ yes", "⚠️ no")
+        bal["Balanced after weighting?"] = np.where(bal["Std. diff (weighted)"].abs() < 0.1, "Yes", "No")
         st.dataframe(bal.round(3), width="stretch", hide_index=True)
         fig = go.Figure()
         bins = dict(start=0, end=1, size=0.04)
