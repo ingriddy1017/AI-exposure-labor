@@ -1,0 +1,7 @@
+,Exposed,Comparison (raw),Comparison (weighted),Std. diff (raw),Std. diff (weighted)
+2019 pay level (log),11.1,10.687,10.948,1.179,0.434
+2019 employment (log),10.954,10.689,11.091,0.165,-0.085
+Employment growth 2019→21,-0.057,-0.122,-0.063,0.34,0.029
+Pay growth 2019→21,0.046,0.064,0.047,-0.392,-0.026
+Employment growth 2021→22 (held out),0.043,0.029,0.031,0.116,0.101
+Pay growth 2021→22 (held out),0.05,0.056,0.05,-0.09,-0.004
