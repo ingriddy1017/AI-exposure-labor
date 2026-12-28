@@ -247,9 +247,15 @@ st.markdown(
     "May 2019–2025. Exposed occupations are compared with less-exposed ones before and after ChatGPT's "
     "release on Nov 30, 2022. Change the design in the sidebar (tap **»** at the top left on a phone) and "
     "watch the answer move.")
-# Smaller headline on phones; Streamlit's default h1 fills half the screen at 390px.
-st.markdown("<style>@media (max-width: 640px) { h1 { font-size: 1.9rem !important; line-height: 1.2 !important; } }"
-            "</style>", unsafe_allow_html=True)
+# Smaller headline on phones (Streamlit's default h1 fills half the screen at 390px), and headline numbers
+# that scale with the window and wrap instead of being cut off with "…" (e.g. a wide confidence interval).
+st.markdown("""<style>
+@media (max-width: 640px) { h1 { font-size: 1.9rem !important; line-height: 1.2 !important; } }
+[data-testid="stMetricValue"] { font-size: clamp(1.5rem, 2.3vw, 2.25rem) !important; }
+[data-testid="stMetricValue"], [data-testid="stMetricValue"] *,
+[data-testid="stMetricLabel"], [data-testid="stMetricLabel"] * {
+    white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+</style>""", unsafe_allow_html=True)
 
 try:
     with st.spinner("Estimating…"):
