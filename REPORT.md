@@ -74,7 +74,7 @@ Reweighting balances both growth measures and, out of sample, 2021→22 pay grow
 
 ## 4. Results
 
-![Event study](reports/figures/event_study.png)
+![Event study, two panels. Employment: the simple DiD gap climbs steadily from -8% in 2019 to +4% in 2025, already rising before ChatGPT (pre-trend p = 0.000), while the reweighted gap stays within about 2 points of zero throughout. Mean annual wage: the reweighted gap is flat near zero before 2022 (pre-trend p = 0.85), then falls to about -2.4% by 2024-25](reports/figures/event_study.png)
 
 With reweighting, the pre-period coefficients are small and jointly insignificant: employment p = 0.18, mean wages p = 0.85.
 
@@ -85,7 +85,7 @@ With reweighting, the pre-period coefficients are small and jointly insignifican
 - The gap is negligible in May 2023 (−0.6%, n.s.) and about −2.4% in both 2024 and 2025.
 - This timing is what the data structure predicts for a real effect. Each May OEWS estimate pools six semiannual survey panels collected over three years, so May 2023 mostly reflects pre-ChatGPT responses and May 2024–25 increasingly reflect post-release ones.
 
-![Raw trends](reports/figures/raw_trends.png)
+![Raw trends, indexed to May 2022 = 100. Employment: exposed and reweighted comparison occupations move together before 2022 and end within one point of each other; the unweighted comparison group falls sharply before 2021. Mean wage: the groups track each other until 2022, then exposed wages grow more slowly (about 110 vs. 113 by 2025)](reports/figures/raw_trends.png)
 
 ## 5. Robustness
 
@@ -122,7 +122,7 @@ Each row changes one element of the preferred specification (\* = 95% CI exclude
 - 18 wage specifications pass the pre-trend test (p > 0.10), and **all 18 estimates are negative** (−1.9% to −6.4%; 12 significant);
 - of the 20 passing employment specifications, only one is significant, from a noisy quarter split within job families.
 
-![Specification curve](reports/figures/specification_curve.png)
+![Specification curves of 48 estimates each, sorted from smallest to largest, with marker shape and colour showing the estimator and hollow markers failing the pre-trend test. Employment estimates straddle zero, and the large positive ones all come from the simple DiD, which fails the pre-trend test. Wage estimates that pass the pre-trend test are all negative, between about -2% and -6%](reports/figures/specification_curve.png)
 
 **Randomization inference.** Treatment status is reshuffled across occupations 500 times, and the full design, including the propensity model, is re-estimated each time:
 - employment: 13.8% of placebo assignments produce an effect as large as the actual one (p = 0.14);
@@ -130,7 +130,7 @@ Each row changes one element of the preferred specification (\* = 95% CI exclude
 
 **Dose-response.** Within job families, wage effects grow with exposure: about −1%, −2%, −4% and −4% for the second through fifth quintiles relative to the least-exposed fifth. Employment is flat across quintiles. Individual quintile intervals are wide.
 
-![Dose-response](reports/figures/dose_response.png)
+![Dose-response by exposure quintile relative to the least-exposed fifth. Employment effects are near zero in every quintile, with wide intervals. Wage effects grow more negative with exposure: about -0.8% in Q2, -2.2% in Q3 and -3.9% in Q4 and Q5](reports/figures/dose_response.png)
 
 ## Limitations
 

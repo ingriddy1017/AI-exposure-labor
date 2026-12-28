@@ -4,6 +4,7 @@ Run locally:  streamlit run app/streamlit_app.py
 """
 from __future__ import annotations
 
+import html
 import sys
 from dataclasses import asdict, replace
 from pathlib import Path
@@ -12,6 +13,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+import streamlit.components.v1 as components
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from aiexposure import (ESTIMATORS, MAJOR_GROUPS, MEASURES, OUTCOMES, PS_COVARIATES, TREATMENTS, Spec,  # noqa: E402
@@ -85,13 +87,21 @@ def base_layout(fig: go.Figure, title: str, ytitle: str, height: int = 420) -> g
     return fig
 
 
-def show(fig: go.Figure) -> None:
-    """Draw a chart, with its title as page text so long titles wrap on narrow (phone) screens."""
+def show(fig: go.Figure, data: pd.DataFrame | None = None) -> None:
+    """Draw a chart accessibly.
+
+    The title becomes a real <h2> (wraps on phones, announced by screen readers), the toolbar of
+    24px icon buttons is dropped (eight extra tab stops per chart, mouse-only tools), and `data`
+    is offered as a table so the numbers are reachable without a mouse or without sight.
+    """
     title = fig.layout.title.text
     if title:
-        st.markdown(f"**{title}**")
+        st.markdown(f'<h2 class="chart-title">{html.escape(title)}</h2>', unsafe_allow_html=True)
         fig.update_layout(title=None, margin_t=30)
-    st.plotly_chart(fig, width="stretch", config={"displaylogo": False})
+    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+    if data is not None:
+        with st.expander("Show the numbers behind this chart"):
+            st.dataframe(data, hide_index=True)
 
 
 def chatgpt_line(fig: go.Figure) -> None:
@@ -226,11 +236,18 @@ with st.sidebar:
     trim, cap, covs = DEFAULT.trim, DEFAULT.cap, DEFAULT.ps_covariates
     if estimator == "ipw":
         st.subheader("Reweighting")
-        trim = st.slider("Trim propensity scores outside [t, 1−t]", 0.01, 0.20, step=0.01, key="trim")
-        cap_choice = st.selectbox("Cap comparison weights", list(CAP_LABEL.values()), key="cap")
+        trim = st.slider("Trim propensity scores outside [t, 1−t]", 0.01, 0.20, step=0.01, key="trim",
+                         help="Drops occupations whose predicted chance of being exposed is below t or above "
+                              "1 − t, where no good comparison exists. Larger t = stricter overlap.")
+        cap_choice = st.selectbox("Cap comparison weights", list(CAP_LABEL.values()), key="cap",
+                                  help="Limits how much any single comparison occupation can count.")
         cap = _lookup(CAP_LABEL, cap_choice)
         covs = tuple(st.multiselect("Match on (pre-2022 only)", list(PS_COVARIATES), format_func=PS_COVARIATES.get,
-                                    key="covs")) or DEFAULT.ps_covariates
+                                    key="covs", help="Pre-ChatGPT characteristics the reweighting balances."))
+        if not covs:
+            st.warning("Pick at least one characteristic to match on. Until you do, all four are used.",
+                       icon=":material/info:")
+            covs = DEFAULT.ps_covariates
 
     st.button("Reset to preferred specification", width="stretch", on_click=reset_all)
 
@@ -244,20 +261,22 @@ if dict(st.query_params) != url_from_spec(spec):
 st.markdown(f"<style>{Path(__file__).with_name('style.css').read_text(encoding='utf-8')}</style>",
             unsafe_allow_html=True)
 st.markdown(
-    """<div class="hero">
+    """<header class="hero">
     <div class="kicker">Causal inference · U.S. labor market · 2019–2025</div>
     <h1>Did ChatGPT change jobs or pay in AI-exposed occupations?</h1>
     <p>Difference-in-differences on <strong>736 U.S. occupations</strong>, BLS Occupational Employment and Wage
     Statistics, May 2019–2025. Exposed occupations are compared with less-exposed ones before and after ChatGPT's
     release on Nov 30, 2022. Change the design in the sidebar (tap <strong>»</strong> at the top left on a
     phone) and watch the answer move.</p>
-    </div>""", unsafe_allow_html=True)
+    </header>""", unsafe_allow_html=True)
 
 try:
     with st.spinner("Estimating…"):
         r = run(spec_key(spec))
 except Exception as exc:                                   # e.g. a sample too small to estimate
-    st.error(f"This combination can't be estimated: {exc}")
+    st.error(f"This combination can't be estimated ({exc}). The sample is probably too small: drop fewer job "
+             "families, use the median split, or press **Reset to preferred specification** in the sidebar.",
+             icon=":material/error:")
     st.stop()
 
 unit_word = "per 1 SD of exposure" if not binary else "exposed vs. comparison"
@@ -291,7 +310,7 @@ st.info(f"**{spec.label()}.** {verdict}  \n"
         f"Sample: {r.n_units} occupations" + (f" ({r.n_treated} exposed, {r.n_control} comparison)" if binary else "")
         + f", {r.n_obs:,} occupation-years.")
 
-with st.expander("👋 New here? A one-minute guide", expanded=ss.get("first_visit", False)):
+with st.expander("New here? A one-minute guide", expanded=ss.get("first_visit", False), icon=":material/school:"):
     st.markdown(
         "**The question.** When ChatGPT launched, did jobs whose tasks overlap most with AI lose employment or "
         "pay compared with similar jobs that overlap less?\n\n"
@@ -338,12 +357,12 @@ with share:
     query = "&".join(f"{k}={v}" for k, v in url_from_spec(spec).items())
     base_url = (getattr(st.context, "url", "") or "").split("?")[0]
     if base_url:
-        st.caption("🔗 Link to this exact view:")
+        st.caption("Link to this exact view (select it, or use the copy button at its right edge):")
         st.code(base_url + ("?" + query if query else ""), language=None)
     else:
-        st.caption("🔗 The address bar now encodes these settings; copy it to share this exact view.")
+        st.caption("The address bar now encodes these settings; copy it to share this exact view.")
 with dl:
-    st.download_button("⬇️ Download results (CSV)", results_csv(spec, r), width="stretch",
+    st.download_button("Download results (CSV)", results_csv(spec, r), width="stretch", icon=":material/download:",
                        file_name=f"ai_exposure_{OUT_CODE[spec.outcome]}_{spec.estimator}.csv", mime="text/csv")
 
 tabs = st.tabs(["Event study", "Raw trends", "Dose-response", "Balance & overlap", "By job family",
@@ -355,7 +374,8 @@ with tabs[0]:
     show_simple = st.checkbox("Overlay the simple two-way fixed effects DiD", value=(estimator != "twfe"))
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=list(ev.year) + list(ev.year[::-1]), y=list(to_pct(ev.hi)) + list(to_pct(ev.lo[::-1])),
-                             fill="toself", fillcolor="rgba(160,4,152,0.12)", line=dict(width=0), mode="lines",
+                             fill="toself", fillcolor="rgba(160,4,152,0.12)", mode="lines",
+                             line=dict(width=1, color="rgba(160,4,152,0.75)", dash="dot"),
                              hoverinfo="skip", name="95% CI"))
     if show_simple and estimator != "twfe":
         ev0 = run(spec_key(replace(spec, estimator="twfe"))).event
@@ -375,16 +395,14 @@ with tabs[0]:
     chatgpt_line(fig)
     base_layout(fig, f"Exposed − comparison gap in {OUTCOMES[outcome].lower()}, relative to May 2022",
                 "Gap vs. 2022 (%)")
-    show(fig)
+    show(fig, ev.assign(**{c: to_pct(ev[c]) for c in ["beta", "lo", "hi"]})
+         .rename(columns={"year": "Year", "beta": "Gap (%)", "lo": "95% CI low (%)", "hi": "95% CI high (%)"})
+         .round(2))
     st.caption("Points left of the dashed line test the design: they should sit near zero. "
                "Points to the right trace the effect over time. Because each May estimate pools three years "
                "of surveys, a real effect should build gradually through 2024–25."
                + (" With the linear-trend estimator, the effect is the distance between the purple points "
                   "and the green line." if estimator == "trend" else ""))
-    with st.expander("Show data"):
-        st.dataframe(ev.assign(**{c: to_pct(ev[c]) for c in ["beta", "lo", "hi"]})
-                     .rename(columns={"beta": "gap %", "lo": "CI low %", "hi": "CI high %"}).round(2),
-                     hide_index=True)
 
 # ── 2. raw trends ───────────────────────────────────────────────────────────────────────────────
 with tabs[1]:
@@ -406,7 +424,7 @@ with tabs[1]:
         chatgpt_line(fig)
         base_layout(fig, f"Average {OUTCOMES[outcome].lower()} per occupation (geometric mean), May 2022 = 100",
                     "Index (2022 = 100)")
-        show(fig)
+        show(fig, pd.DataFrame({"Year": idx.index, "Exposed": idx[1.0].values, lab: idx[0.0].values}).round(1))
         st.caption("Nominal values. The comparison line is weighted when the IPW estimator is selected, so you "
                    "can see the reweighting line the two groups up before 2022.")
 
@@ -431,7 +449,10 @@ with tabs[2]:
                 "Effect vs. Q1 (%)", height=380)
     fig.update_layout(hovermode="closest")
     fig.update_xaxes(title="Exposure quintile (Q1 = least exposed)")
-    show(fig)
+    show(fig, pd.DataFrame({"Quintile": [f"Q{b}" for b in dr.bin], "Effect vs. Q1 (%)": to_pct(dr.beta),
+                            "95% CI low (%)": to_pct(dr.lo), "95% CI high (%)": to_pct(dr.hi),
+                            "Lowest score": dr.score_min, "Highest score": dr.score_max,
+                            "Occupations": dr.n_units}).round(2))
 
 # ── 4. balance & overlap ────────────────────────────────────────────────────────────────────────
 with tabs[3]:
@@ -439,23 +460,28 @@ with tabs[3]:
         st.write("Switch the estimator to **IPW-reweighted DiD** to see how reweighting balances the groups.")
     else:
         u = r.sample
-        bal = balance_table(u)
+        bal = balance_table(u).rename_axis("Covariate").reset_index()
         st.write("How similar are the groups **before** ChatGPT? Standardized differences below 0.1 are "
                  "conventionally treated as balanced. The two held-out rows were *not* used to build the "
                  "weights, so balancing them is genuine evidence, not a mechanical result.")
         bal["Balanced after weighting?"] = np.where(bal["Std. diff (weighted)"].abs() < 0.1, "✅ yes", "⚠️ no")
-        st.dataframe(bal.round(3), width="stretch")
+        st.dataframe(bal.round(3), width="stretch", hide_index=True)
         fig = go.Figure()
         bins = dict(start=0, end=1, size=0.04)
+        # hatching on the exposed bars, so the groups differ by more than colour
         fig.add_trace(go.Histogram(x=u.loc[u.treat == 0, "pscore"], xbins=bins, name="Comparison",
                                    marker=dict(color=BLUE)))
-        fig.add_trace(go.Histogram(x=u.loc[u.treat == 1, "pscore"], xbins=bins, name="Exposed",
-                                   marker=dict(color=PINK)))
+        fig.add_trace(go.Histogram(x=u.loc[u.treat == 1, "pscore"], xbins=bins, name="Exposed (hatched)",
+                                   marker=dict(color=PINK, pattern=dict(shape="/", fgcolor="white", size=6))))
         fig.update_layout(barmode="group", bargap=0.15)
         base_layout(fig, "Propensity-score overlap (after trimming)", "Occupations", height=340)
         fig.update_layout(hovermode="closest")
         fig.update_xaxes(title="Predicted probability of being exposed")
-        show(fig)
+        edges = np.arange(0, 1.0001, 0.04)
+        show(fig, pd.DataFrame({
+            "Propensity score": [f"{a:.2f}–{b:.2f}" for a, b in zip(edges[:-1], edges[1:])],
+            "Comparison": np.histogram(u.loc[u.treat == 0, "pscore"], edges)[0],
+            "Exposed": np.histogram(u.loc[u.treat == 1, "pscore"], edges)[0]}).query("Comparison + Exposed > 0"))
 
 # ── 5. by job family ────────────────────────────────────────────────────────────────────────────
 with tabs[4]:
@@ -480,18 +506,23 @@ with tabs[4]:
                         height=120 + 60 * len(fam))
             fig.update_layout(hovermode="closest")
             fig.update_xaxes(title=f"Effect on {OUTCOMES[outcome].lower()} (%)", showgrid=True, gridcolor=GRID)
-            show(fig)
+            show(fig, pd.DataFrame({"Job family": fam.major_name, "Effect (%)": to_pct(fam.beta),
+                                    "95% CI low (%)": to_pct(fam.lo), "95% CI high (%)": to_pct(fam.hi),
+                                    "p-value": fam.p, "Exposed": fam.n_treated,
+                                    "Comparison": fam.n_control}).round(3))
             st.caption("Only families with ≥ 8 occupations on each side are shown. Small groups: read as "
                        "exploratory.")
 
 # ── 6. specification curve ──────────────────────────────────────────────────────────────────────
 with tabs[5]:
     st.write("Every combination of exposure index × treatment split × estimator × start year, sorted from "
-             "smallest to largest estimate. Filled markers pass the pre-trend test (p > 0.10); hollow markers fail it and should "
+             "smallest to largest estimate. Each estimator has its own marker shape (circle, square, diamond, "
+             "triangle). Filled markers pass the pre-trend test (p > 0.10); hollow markers fail it and should "
              "not be read causally.")
     with st.spinner("Estimating all specifications…"):
         cv = run_curve(outcome, placebo)
     colors = {"ipw": PURPLE, "twfe": BLUE, "family": GREEN, "trend": PINK}
+    shapes = {"ipw": "circle", "twfe": "square", "family": "diamond", "trend": "triangle-up"}   # not colour alone
     fig = go.Figure()
     for e, lab in ESTIMATORS.items():
         for passed in [True, False]:
@@ -500,8 +531,8 @@ with tabs[5]:
                 continue
             fig.add_trace(go.Scatter(
                 x=sub.index, y=sub.pct, mode="markers", name=f"{lab} ({'passes' if passed else 'fails'} pre-trend)",
-                marker=dict(size=9, color=colors[e] if passed else "white", line=dict(color=colors[e], width=2),
-                            symbol="circle"),
+                marker=dict(size=10, color=colors[e] if passed else "white", line=dict(color=colors[e], width=2),
+                            symbol=shapes[e]),
                 error_y=dict(type="data", symmetric=False, array=sub.hi - sub.pct, arrayminus=sub.pct - sub.lo,
                              color=colors[e], thickness=1, width=0),
                 customdata=sub[["measure", "treatment", "post_start", "pretrend_p", "n"]].values,
@@ -512,14 +543,15 @@ with tabs[5]:
     fig.update_layout(hovermode="closest", legend=dict(orientation="h", yanchor="top", y=-0.06, x=0, bgcolor="rgba(0,0,0,0)"),
                       margin=dict(b=120))
     fig.update_xaxes(title=None, showticklabels=False)
-    show(fig)
+    show(fig, cv.drop(columns="est_key").rename(columns={
+        "measure": "Exposure index", "treatment": "Who counts as exposed", "estimator": "Estimator",
+        "post_start": "First post year", "pct": "Effect (%)", "lo": "95% CI low (%)", "hi": "95% CI high (%)",
+        "p": "p-value", "pretrend_p": "Pre-trend p", "n": "Occupations"}).round(3))
     ok = cv[cv.pretrend_p > 0.10]
     if len(ok):
         st.write(f"**{len(ok)} of {len(cv)}** specifications pass the pre-trend test. Among them the estimate "
                  f"ranges from **{ok.pct.min():+.1f}% to {ok.pct.max():+.1f}%**. Significantly negative (95% level): "
                  f"**{(ok.hi < 0).sum()}**; significantly positive: **{(ok.lo > 0).sum()}**.")
-    with st.expander("Show data"):
-        st.dataframe(cv.drop(columns="est_key").round(3), hide_index=True)
 
 # ── 7. permutation test ─────────────────────────────────────────────────────────────────────────
 with tabs[6]:
@@ -538,7 +570,10 @@ with tabs[6]:
         base_layout(fig, "Estimates under random assignment", "Count", height=340)
         fig.update_layout(hovermode="closest", showlegend=False)
         fig.update_xaxes(title="Effect (%)")
-        show(fig)
+        q = np.percentile(to_pct(draws), [2.5, 25, 50, 75, 97.5])
+        show(fig, pd.DataFrame({"Statistic": ["Actual estimate", "Reshuffled: 2.5th percentile", "25th percentile",
+                                              "Median", "75th percentile", "97.5th percentile", "Permutation p-value"],
+                                "Value": [round(r.pct, 2), *np.round(q, 2), round(pval, 3)]}))
         st.write(f"Permutation p-value: **{pval:.3f}** "
                  f"({'fewer than 1 in ' + str(len(draws)) if pval == 0 else f'{pval:.1%} of'} reshuffles "
                  f"{'matched' if pval == 0 else 'were at least as extreme'}).")
@@ -566,7 +601,10 @@ with tabs[7]:
                              marker=dict(size=8, symbol="square"), hovertemplate="%{y:.1f}"))
     chatgpt_line(fig)
     base_layout(fig, f"{o.title}", "Index (2022 = 100)", height=360)
-    show(fig)
+    show(fig, pd.DataFrame({"Year": rows.index, "Employment": rows.emp.values,
+                            "Mean annual wage ($)": rows.a_mean.values,
+                            "Employment index": (100 * rows.emp / b22.emp).values,
+                            "Wage index": (100 * rows.a_mean / b22.a_mean).values}).round(1))
     st.caption("One occupation's path is descriptive only: it can't say what would have happened without ChatGPT.")
     with st.expander("Most and least exposed occupations"):
         cols = ["title", "major_name", measure]
@@ -580,8 +618,46 @@ with tabs[8]:
 
 # ── footer ──────────────────────────────────────────────────────────────────────────────────────
 st.markdown(
-    """<div class="footer">Data: U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics
+    """<footer class="footer">Data: U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics
     (May 2019–2025); AI Occupational Exposure index (Felten, Raj &amp; Seamans). Every estimate is recomputed live
-    from the committed panel. Code, report and notebook:
-    <a href="https://github.com/ingriddy1017/AI-exposure-labor" target="_blank">github.com/ingriddy1017/AI-exposure-labor</a>.
-    </div>""", unsafe_allow_html=True)
+    from the committed panel.
+    <a href="https://github.com/ingriddy1017/AI-exposure-labor" target="_blank" rel="noopener">View the code,
+    report and notebook on GitHub<span class="sr-only"> (opens in a new tab)</span></a>.
+    </footer>""", unsafe_allow_html=True)
+
+# Streamlit doesn't expose ARIA hooks, so a zero-height helper adds them to the page: the sidebar becomes a
+# named landmark, icon-font ligatures ("keyboard_arrow_down") stop being read aloud, and each chart is announced
+# as an image named after its heading. It re-applies whenever Streamlit redraws, and does nothing if the
+# page structure changes.
+components.html("""<script>
+(() => {
+  const frame = window.frameElement;
+  if (frame) { frame.title = "accessibility helper"; frame.setAttribute("aria-hidden", "true");
+               frame.setAttribute("tabindex", "-1"); }
+  const doc = window.parent.document;
+  if (doc.getElementById("a11y-helper")) return;
+  const s = doc.createElement("script");
+  s.id = "a11y-helper";
+  s.textContent = `(() => {
+    const patch = () => {
+      const sb = document.querySelector('[data-testid="stSidebar"]');
+      if (sb && sb.getAttribute("role") !== "complementary") {
+        sb.setAttribute("role", "complementary"); sb.setAttribute("aria-label", "Analysis settings"); }
+      document.querySelectorAll('[data-testid="stIconMaterial"]:not([aria-hidden])')
+        .forEach(e => e.setAttribute("aria-hidden", "true"));
+      document.querySelectorAll('[data-testid="stPlotlyChart"]').forEach(c => {
+        const box = c.closest('[data-testid="stElementContainer"]');
+        const h = box && box.previousElementSibling && box.previousElementSibling.querySelector("h2.chart-title");
+        if (!h) return;
+        const label = "Chart: " + h.textContent.trim() + ". The numbers are in the table below it.";
+        if (c.getAttribute("aria-label") !== label) { c.setAttribute("role", "img"); c.setAttribute("aria-label", label); }
+      });
+    };
+    patch();
+    let queued = false;
+    new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; patch(); }); } })
+      .observe(document.body, { childList: true, subtree: true });
+  })();`;
+  doc.head.appendChild(s);
+})();
+</script>""", height=0)

@@ -2,10 +2,10 @@
 
 A difference-in-differences study of 736 U.S. occupations, May 2019–2025, using BLS Occupational Employment and Wage Statistics and the Felten–Raj–Seamans AI exposure index. It comes with an interactive app for re-running the analysis under different assumptions.
 
-[![tests](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
+[![Test status](https://github.com/ingriddy1017/AI-exposure-labor/actions/workflows/ci.yml/badge.svg)](https://github.com/ingriddy1017/AI-exposure-labor/actions/workflows/ci.yml)
 **Live app:** _add your Streamlit Community Cloud link here_ · **Full write-up:** [REPORT.md](REPORT.md) · **Notebook:** [notebooks/analysis.ipynb](notebooks/analysis.ipynb)
 
-![Interactive app](reports/figures/app_screenshot.png)
+![Screenshot of the interactive app: a settings sidebar on the left; on the right the headline result for the preferred design (employment effect +1.6%, 95% confidence interval -1.3% to +4.6%, p = 0.290, pre-trend test passed) above an event-study chart](reports/figures/app_screenshot.png)
 
 ## Findings
 
@@ -24,7 +24,7 @@ A difference-in-differences study of 736 U.S. occupations, May 2019–2025, usin
 4. **Relative wages fell about 2%**, opening in 2024–25. Across 48 specifications, all 18 that pass the pre-trend test give a negative wage estimate (−1.9% to −6.4%). Within job families, the decline grows with exposure.
 5. **Caveat:** the wage result disappears if you instead assume the 2019–22 relative trend would have continued linearly. Coincident shocks to white-collar work (rate hikes, the hiring slowdown, tech layoffs) can't be fully ruled out. See [REPORT.md § Limitations](REPORT.md#limitations).
 
-![Event study](reports/figures/event_study.png)
+![Event study, two panels. Employment: the simple DiD gap climbs steadily from -8% in 2019 to +4% in 2025, already rising before ChatGPT (pre-trend p = 0.000), while the reweighted gap stays within about 2 points of zero throughout. Mean annual wage: the reweighted gap is flat near zero before 2022 (pre-trend p = 0.85), then falls to about -2.4% by 2024-25](reports/figures/event_study.png)
 
 ## The interactive app
 
@@ -42,6 +42,18 @@ A difference-in-differences study of 736 U.S. occupations, May 2019–2025, usin
 Tabs show the event study, raw trends, dose-response by exposure quintile, covariate balance and overlap, estimates by job family, a 48-specification curve, a permutation test, and an occupation explorer.
 
 Every setting is saved in the URL, so a link such as `?y=wage&est=twfe` opens that exact view. A download button exports the current specification's settings, headline numbers and event study as a CSV. First-time visitors get a short guide with one-click presets (the preferred design, the naive comparison, the placebo, and the wage effect). The layout works on phones too.
+
+**Accessibility.** The app is built to WCAG 2.2 AA:
+- text contrast of at least 4.5:1, and control borders of at least 3:1;
+- marker shapes, hatching and text labels alongside colour;
+- every chart titled with a heading and backed by a "Show the numbers" table;
+- visible focus rings and full keyboard operation;
+- help icons and slider handles enlarged to at least 24 px;
+- a named settings landmark;
+- no motion when the system asks for reduced motion;
+- a layout that reflows at 200% zoom.
+
+An axe-core scan of all nine tabs, at desktop and phone widths, reports no violations.
 
 ## Repository layout
 

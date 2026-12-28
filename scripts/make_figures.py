@@ -141,18 +141,19 @@ curve = pd.DataFrame(curve)
 curve.to_csv(TAB / "specification_curve.csv", index=False)
 
 colors = {"ipw": PURPLE, "twfe": BLUE, "family": GREEN, "trend": PINK}
+shapes = {"ipw": "o", "twfe": "s", "family": "D", "trend": "^"}   # shape as well as colour per estimator
 fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
 for ax, y in zip(axes, ["log_emp", "log_wage"]):
     c = curve[curve.outcome == y].sort_values("pct").reset_index(drop=True)
     for e in ESTIMATORS:
         for ok in [True, False]:
             sub = c[(c.estimator == e) & ((c.pretrend_p > 0.10) == ok)]
-            ax.errorbar(sub.index, sub.pct, yerr=[sub.pct - sub.lo, sub.hi - sub.pct], fmt="o", ms=6,
+            ax.errorbar(sub.index, sub.pct, yerr=[sub.pct - sub.lo, sub.hi - sub.pct], fmt=shapes[e], ms=6,
                         color=colors[e], mfc=colors[e] if ok else "white", mew=1.5, elinewidth=1, capsize=0)
     ax.axhline(0, color=INK, lw=0.8)
     ax.set_xticks([])
     ax.set(title=f"{OUTCOMES[y]}: {len(c)} specifications, sorted", ylabel="Effect (%)")
-handles = [plt.Line2D([], [], marker="o", ls="", color=colors[e], label=ESTIMATORS[e]) for e in ESTIMATORS]
+handles = [plt.Line2D([], [], marker=shapes[e], ls="", color=colors[e], label=ESTIMATORS[e]) for e in ESTIMATORS]
 handles.append(plt.Line2D([], [], marker="o", ls="", color=MUTED, mfc="white", label="hollow = fails pre-trend test"))
 fig.legend(handles=handles, loc="lower center", ncol=5, fontsize=8, bbox_to_anchor=(0.5, -0.04))
 fig.tight_layout(rect=(0, 0.05, 1, 1))

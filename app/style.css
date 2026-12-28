@@ -10,6 +10,8 @@
   --bg-soft: #faf8fc;
   --radius: 14px;
   --shadow: 0 1px 2px rgba(31, 31, 46, .04), 0 6px 18px rgba(31, 31, 46, .05);
+  --control: #7d8295;   /* control borders: >= 3:1 against white and the sidebar tint */
+  --focus: #a00498;     /* focus ring: 7:1 against white */
 }
 
 /* ── base ─────────────────────────────────────────────────────────────────────────────────── */
@@ -75,7 +77,7 @@
 
 /* ── buttons ──────────────────────────────────────────────────────────────────────────────── */
 .stButton > button, .stDownloadButton > button {
-  border-radius: 999px; border: 1px solid var(--line); background: #fff; font-weight: 500;
+  border-radius: 999px; border: 1px solid var(--control); background: #fff; font-weight: 500;
   transition: background .15s, border-color .15s, color .15s;
 }
 .stButton > button:hover, .stDownloadButton > button:hover {
@@ -122,9 +124,67 @@
 [data-testid="stSidebar"] h2 a, [data-testid="stSidebar"] h3 a { display: none !important; }
 
 /* ── footer ───────────────────────────────────────────────────────────────────────────────── */
-.footer {
+footer.footer {
   margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line);
   font-size: .82rem; color: var(--muted); line-height: 1.6;
 }
-.footer a { color: var(--accent); text-decoration: none; }
-.footer a:hover { text-decoration: underline; }
+footer.footer a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+footer.footer a:hover { text-decoration-thickness: 2px; }
+
+/* ══ accessibility layer ══════════════════════════════════════════════════════════════════════ */
+
+/* contrast: Streamlit's caption grey is 4.3:1 on white; use the 6.3:1 muted ink */
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p,
+[data-testid="stWidgetLabel"] [data-testid="stCaptionContainer"] { color: var(--muted) !important; opacity: 1 !important; }
+
+/* input boundaries >= 3:1 so dropdowns and fields are identifiable without their label */
+[data-baseweb="select"] > div, [data-baseweb="input"], [data-baseweb="textarea"] {
+  border: 1px solid var(--control) !important;
+}
+
+/* visible keyboard focus on everything interactive */
+.stApp a:focus-visible, .stApp button:focus-visible, .stApp summary:focus-visible,
+.stApp [role="tab"]:focus-visible, .stApp [role="slider"]:focus-visible,
+.stApp [tabindex]:not([tabindex="-1"]):not(main):focus-visible {
+  outline: 3px solid var(--focus) !important; outline-offset: 2px !important;
+}
+.stApp [data-baseweb="select"]:focus-within,
+.stApp [data-baseweb="input"]:focus-within {
+  border-radius: 10px;
+  outline: 3px solid var(--focus) !important; outline-offset: 1px !important;
+}
+/* checkboxes, radios and toggles hide the real <input>; ring the visible label instead */
+.stApp label:has(input:focus-visible) {
+  outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px;
+}
+
+/* touch targets: help "?" icons are 16px; give them a 24px hit area */
+.stApp button[aria-label^="Help for"], [data-testid="stTooltipHoverTarget"] {
+  min-width: 24px; min-height: 24px; display: inline-flex; align-items: center; justify-content: center;
+}
+/* slider handles: 24px */
+.stApp [data-baseweb="slider"] [role="slider"] { width: 24px !important; height: 24px !important; }
+
+/* chart headings: real <h2>s, sized as captions for the figures */
+.stApp h2.chart-title {
+  font-size: 1.05rem !important; font-weight: 600 !important; color: var(--ink);
+  padding: .2rem 0 .1rem !important; margin: 0 !important; line-height: 1.4 !important;
+}
+.stApp h2.chart-title a, .stApp h2.chart-title [data-testid="stHeaderActionElements"] { display: none !important; }
+.stTabs [role="tabpanel"] h2:not(.chart-title) { font-size: 1.3rem !important; }
+
+/* text that only screen readers announce */
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* the invisible helper frame that adds ARIA landmarks takes no space */
+[data-testid="stElementContainer"]:has(iframe[title="accessibility helper"]),
+[data-testid="stElementContainer"]:has(iframe[height="0"]) { display: none; }
+
+/* respect "reduce motion" */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation-duration: .01ms !important;
+                           animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}
