@@ -241,21 +241,17 @@ if dict(st.query_params) != url_from_spec(spec):
     st.query_params.from_dict(url_from_spec(spec))
 
 # ── header & headline numbers ───────────────────────────────────────────────────────────────────
-st.title("Did ChatGPT change jobs or pay in AI-exposed occupations?")
+st.markdown(f"<style>{Path(__file__).with_name('style.css').read_text(encoding='utf-8')}</style>",
+            unsafe_allow_html=True)
 st.markdown(
-    "Difference-in-differences on **736 U.S. occupations**, BLS Occupational Employment and Wage Statistics, "
-    "May 2019–2025. Exposed occupations are compared with less-exposed ones before and after ChatGPT's "
-    "release on Nov 30, 2022. Change the design in the sidebar (tap **»** at the top left on a phone) and "
-    "watch the answer move.")
-# Smaller headline on phones (Streamlit's default h1 fills half the screen at 390px), and headline numbers
-# that scale with the window and wrap instead of being cut off with "…" (e.g. a wide confidence interval).
-st.markdown("""<style>
-@media (max-width: 640px) { h1 { font-size: 1.9rem !important; line-height: 1.2 !important; } }
-[data-testid="stMetricValue"] { font-size: clamp(1.5rem, 2.3vw, 2.25rem) !important; }
-[data-testid="stMetricValue"], [data-testid="stMetricValue"] *,
-[data-testid="stMetricLabel"], [data-testid="stMetricLabel"] * {
-    white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
-</style>""", unsafe_allow_html=True)
+    """<div class="hero">
+    <div class="kicker">Causal inference · U.S. labor market · 2019–2025</div>
+    <h1>Did ChatGPT change jobs or pay in AI-exposed occupations?</h1>
+    <p>Difference-in-differences on <strong>736 U.S. occupations</strong>, BLS Occupational Employment and Wage
+    Statistics, May 2019–2025. Exposed occupations are compared with less-exposed ones before and after ChatGPT's
+    release on Nov 30, 2022. Change the design in the sidebar (tap <strong>»</strong> at the top left on a
+    phone) and watch the answer move.</p>
+    </div>""", unsafe_allow_html=True)
 
 try:
     with st.spinner("Estimating…"):
@@ -266,7 +262,7 @@ except Exception as exc:                                   # e.g. a sample too s
 
 unit_word = "per 1 SD of exposure" if not binary else "exposed vs. comparison"
 pre_ok = r.pretrend_p > 0.10
-c1, c2, c3, c4 = st.columns(4)
+c1, c2, c3, c4 = st.columns([1, 1.35, 0.8, 1.05])   # the interval is the longest number
 c1.metric(f"Effect on {OUTCOMES[outcome].lower()}", f"{r.pct:+.1f}%", help=f"Relative change, {unit_word}.")
 c2.metric("95% confidence interval", f"{r.pct_ci[0]:+.1f}% to {r.pct_ci[1]:+.1f}%",
           help="Standard errors clustered by occupation.")
@@ -581,3 +577,11 @@ with tabs[7]:
 # ── 9. method ───────────────────────────────────────────────────────────────────────────────────
 with tabs[8]:
     st.markdown(Path(__file__).with_name("method.md").read_text(encoding="utf-8"))
+
+# ── footer ──────────────────────────────────────────────────────────────────────────────────────
+st.markdown(
+    """<div class="footer">Data: U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics
+    (May 2019–2025); AI Occupational Exposure index (Felten, Raj &amp; Seamans). Every estimate is recomputed live
+    from the committed panel. Code, report and notebook:
+    <a href="https://github.com/ingriddy1017/AI-exposure-labor" target="_blank">github.com/ingriddy1017/AI-exposure-labor</a>.
+    </div>""", unsafe_allow_html=True)
