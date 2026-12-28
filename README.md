@@ -3,7 +3,7 @@
 A difference-in-differences study of 736 U.S. occupations, May 2019–2025, using BLS Occupational Employment and Wage Statistics and the Felten–Raj–Seamans AI exposure index. It comes with an interactive app for re-running the analysis under different assumptions.
 
 [![Test status](https://github.com/ingriddy1017/AI-exposure-labor/actions/workflows/ci.yml/badge.svg)](https://github.com/ingriddy1017/AI-exposure-labor/actions/workflows/ci.yml)
-**Live app:** _add your Streamlit Community Cloud link here_ · **Full write-up:** [REPORT.md](REPORT.md) · **Notebook:** [notebooks/analysis.ipynb](notebooks/analysis.ipynb)
+**Live app:** https://ai-exposure-labor-znag6zyvcrzy6bcmodz3y7.streamlit.app/?y=median&trim=0.01 · **Full write-up:** [REPORT.md](REPORT.md) · **Notebook:** [notebooks/analysis.ipynb](notebooks/analysis.ipynb)
 
 ![Screenshot of the interactive app: a settings sidebar on the left; on the right the headline result for the preferred design (employment effect +1.6%, 95% confidence interval -1.3% to +4.6%, p = 0.290, pre-trend test passed) above an event-study chart](reports/figures/app_screenshot.png)
 
