@@ -91,7 +91,7 @@ def show(fig: go.Figure) -> None:
     if title:
         st.markdown(f"**{title}**")
         fig.update_layout(title=None, margin_t=30)
-    st.plotly_chart(fig, use_container_width=True, config={"displaylogo": False})
+    st.plotly_chart(fig, width="stretch", config={"displaylogo": False})
 
 
 def chatgpt_line(fig: go.Figure) -> None:
@@ -232,7 +232,7 @@ with st.sidebar:
         covs = tuple(st.multiselect("Match on (pre-2022 only)", list(PS_COVARIATES), format_func=PS_COVARIATES.get,
                                     key="covs")) or DEFAULT.ps_covariates
 
-    st.button("Reset to preferred specification", use_container_width=True, on_click=reset_all)
+    st.button("Reset to preferred specification", width="stretch", on_click=reset_all)
 
 spec = Spec(outcome=outcome, measure=measure, treatment=treatment, estimator=estimator, post_start=post_start,
             exclude_majors=tuple(sorted(exclude)), trim=trim, cap=cap, ps_covariates=covs, placebo=placebo)
@@ -305,7 +305,7 @@ with st.expander("👋 New here? A one-minute guide", expanded=ss.get("first_vis
               "Placebo test": "Pretend ChatGPT came out in 2021. A good design finds nothing.",
               "Wage effect": "Pay in exposed jobs grew about 2% less."}
     for col, name in zip(cols, PRESETS):
-        col.button(name, on_click=apply_preset, args=(name,), use_container_width=True, key=f"preset_{name}")
+        col.button(name, on_click=apply_preset, args=(name,), width="stretch", key=f"preset_{name}")
         col.caption(blurbs[name])
 
 
@@ -341,7 +341,7 @@ with share:
     else:
         st.caption("🔗 The address bar now encodes these settings; copy it to share this exact view.")
 with dl:
-    st.download_button("⬇️ Download results (CSV)", results_csv(spec, r), use_container_width=True,
+    st.download_button("⬇️ Download results (CSV)", results_csv(spec, r), width="stretch",
                        file_name=f"ai_exposure_{OUT_CODE[spec.outcome]}_{spec.estimator}.csv", mime="text/csv")
 
 tabs = st.tabs(["Event study", "Raw trends", "Dose-response", "Balance & overlap", "By job family",
@@ -442,7 +442,7 @@ with tabs[3]:
                  "conventionally treated as balanced. The two held-out rows were *not* used to build the "
                  "weights, so balancing them is genuine evidence, not a mechanical result.")
         bal["Balanced after weighting?"] = np.where(bal["Std. diff (weighted)"].abs() < 0.1, "✅ yes", "⚠️ no")
-        st.dataframe(bal.round(3), use_container_width=True)
+        st.dataframe(bal.round(3), width="stretch")
         fig = go.Figure()
         bins = dict(start=0, end=1, size=0.04)
         fig.add_trace(go.Histogram(x=u.loc[u.treat == 0, "pscore"], xbins=bins, name="Comparison",

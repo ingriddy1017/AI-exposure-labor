@@ -48,7 +48,8 @@ def test_settings_are_written_to_the_url(at):
     assert dict(at.query_params) == {}                       # default spec -> clean URL
     at.radio("outcome").set_value("log_wage").run()
     at.selectbox("estimator").set_value("twfe").run()
-    assert at.query_params["y"] == ["wage"] and at.query_params["est"] == ["twfe"]
+    q = {k: v[0] if isinstance(v, list) else v for k, v in at.query_params.items()}   # list in older Streamlit
+    assert q["y"] == "wage" and q["est"] == "twfe"
 
 
 def test_url_opens_the_same_view():
