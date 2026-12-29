@@ -88,3 +88,19 @@ def test_trend_placebo_says_not_testable():
     app.run()
     assert not app.exception, app.exception
     assert next(v for k, v in headline(app).items() if k.startswith("Pre-trend")) == "Not testable"
+
+
+def test_app_recovers_from_a_stale_package_import():
+    """Streamlit Cloud re-runs the script in a process that may hold an older ``aiexposure``; simulate one that
+    predates ``CLUSTERS`` and check the app reloads the package instead of failing to import."""
+    import sys
+    import aiexposure
+    saved = aiexposure.CLUSTERS
+    del aiexposure.CLUSTERS
+    for n in ["aiexposure.data", "aiexposure.estimators", "aiexposure"]:
+        sys.modules[n]._loaded_at = 0.0
+    try:
+        app = st_testing.AppTest.from_file(APP, default_timeout=300).run()
+        assert not app.exception, app.exception
+    finally:
+        aiexposure.CLUSTERS = getattr(aiexposure, "CLUSTERS", saved)

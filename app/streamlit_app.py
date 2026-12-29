@@ -16,10 +16,31 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+
+def _reload_if_updated(stamp_only: bool = False) -> None:
+    """Streamlit Cloud applies a new commit by re-running this script in the same Python process, which still
+    holds the previously imported ``aiexposure``. Reload it (and drop cached results) when its files are newer,
+    so the app never runs new app code against an old package."""
+    import importlib
+    import time
+    names = ["aiexposure.data", "aiexposure.estimators", "aiexposure"]       # dependencies first
+    loaded = [sys.modules[n] for n in names if n in sys.modules]
+    if not stamp_only and loaded and any(Path(m.__file__).stat().st_mtime > getattr(m, "_loaded_at", 0) for m in loaded):
+        for m in loaded:
+            importlib.reload(m)
+        st.cache_data.clear()
+    for n in names:
+        if n in sys.modules:
+            sys.modules[n]._loaded_at = time.time()
+
+
+_reload_if_updated()
 from aiexposure import (CLUSTERS, ESTIMATORS, MAJOR_GROUPS, MEASURES, OUTCOMES, PS_COVARIATES,  # noqa: E402
                         TREATMENTS, Spec, balance_table, bootstrap, by_family, did, dose_response, load_panel,
                         permutation_test)
 from aiexposure.estimators import build_sample  # noqa: E402
+_reload_if_updated(stamp_only=True)              # record when this copy was loaded
 
 # ── palette (xkcd hues; checked for colour-vision-deficiency separation on white) ────────────────
 PINK, BLUE, PURPLE, GREEN = "#da467d", "#0485d1", "#a00498", "#048243"

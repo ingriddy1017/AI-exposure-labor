@@ -98,7 +98,7 @@ An axe-core scan of all nine tabs, at desktop and phone widths, reports no viola
 pip install -r requirements-dev.txt
 python scripts/build_panel.py        # raw files -> data/processed/panel.csv (+ MB3 wage adjustment)
 python scripts/make_figures.py       # figures + tables in reports/
-pytest                               # 38 tests
+pytest                               # 39 tests
 streamlit run app/streamlit_app.py   # the app
 ```
 
