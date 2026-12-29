@@ -2,6 +2,7 @@
 
 Usage:  python scripts/make_figures.py
 Writes: reports/figures/*.png, reports/tables/*.csv and reports/tables/robustness.md
+(The bootstrap at the end re-runs the preferred design 800 times and takes a few minutes.)
 """
 import sys
 from dataclasses import replace
@@ -16,8 +17,8 @@ import pandas as pd  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from aiexposure import (ESTIMATORS, MEASURES, OUTCOMES, TREATMENTS, Spec, balance_table, did,  # noqa: E402
-                        dose_response, load_panel, permutation_test)
+from aiexposure import (ESTIMATORS, MEASURES, OUTCOMES, TREATMENTS, Spec, balance_table, bootstrap,  # noqa: E402
+                        did, dose_response, load_panel, permutation_test)
 
 FIG, TAB = ROOT / "reports" / "figures", ROOT / "reports" / "tables"
 FIG.mkdir(parents=True, exist_ok=True)
@@ -50,10 +51,10 @@ for ax, y in zip(axes, ["log_emp", "log_wage"]):
     ax.fill_between(e1.year, pct(e1.lo), pct(e1.hi), color=PURPLE, alpha=0.13, lw=0)
     ax.plot(e0.year, pct(e0.beta), "s--", color=BLUE, label=f"Simple DiD (pre-trend p = {simple.pretrend_p:.3f})")
     ax.plot(e1.year, pct(e1.beta), "o-", color=PURPLE, mec="white", mew=1.5,
-            label=f"IPW-reweighted DiD (pre-trend p = {ipw.pretrend_p:.2f})")
+            label=f"IPW-reweighted DiD (pre-trend p = {ipw.pretrend_p:.2f}; held-out 2021 p = {ipw.heldout_p:.2f})")
     chatgpt(ax)
     ax.set(title=f"{OUTCOMES[y]}: exposed − comparison gap vs. 2022", ylabel="Gap (%)")
-    ax.legend(loc="lower left" if y == "log_wage" else "upper left", fontsize=8)
+    ax.legend(loc="upper left", bbox_to_anchor=(0, -0.1), fontsize=8)   # below the plot, clear of the data
 fig.tight_layout()
 fig.savefig(FIG / "event_study.png", bbox_inches="tight")
 
@@ -107,7 +108,15 @@ rows = [
     ("Job-family × year effects", replace(base, estimator="family")),
     ("Job-family × year effects, continuous score (per SD)", replace(base, estimator="family",
                                                                     treatment="continuous")),
-    ("Exposure-group linear trend", replace(base, estimator="trend")),
+    ("IPW, SEs clustered by SOC minor group", replace(base, cluster="minor")),
+    ("IPW, occupations weighted by 2019 employment", replace(base, emp_weighted=True)),
+    ("Simple TWFE DiD, weighted by 2019 employment", replace(base, estimator="twfe", emp_weighted=True)),
+    ("IPW, 547 occupations with reliable MB3 wages, official data", replace(base, mb3_sample=True)),
+    ("IPW, same occupations, 2019-20 wages on the MB3 method", replace(base, mb3_wages=True)),
+    ("Job-family × year, MB3 occupations, official data", replace(base, estimator="family", mb3_sample=True)),
+    ("Job-family × year, same occupations, MB3 wages", replace(base, estimator="family", mb3_wages=True)),
+    ("Exposure-group linear trend (fitted on 2019-22)", replace(base, estimator="trend")),
+    ("Exposure-group linear trend, post period starts 2024", replace(base, estimator="trend", post_start=2024)),
 ]
 out = []
 for label, s in rows:
@@ -117,7 +126,8 @@ for label, s in rows:
         lo, hi = r.pct_ci
         star = "" if (lo < 0 < hi) else "*"
         rec[OUTCOMES[y]] = f"{r.pct:+.1f}{star} [{lo:+.1f}, {hi:+.1f}]"
-        rec[f"{OUTCOMES[y]} pre-trend p"] = f"{r.pretrend_p:.2f}" if r.pretrend_p >= 0.01 else "<0.01"
+        rec[f"{OUTCOMES[y]} pre-trend p"] = ("n/a" if np.isnan(r.pretrend_p) else
+                                             f"{r.pretrend_p:.2f}" if r.pretrend_p >= 0.01 else "<0.01")
     out.append(rec)
 rob = pd.DataFrame(out)
 rob.to_csv(TAB / "robustness.csv", index=False)
@@ -125,6 +135,9 @@ cols = ["Specification", "Employment", "Employment pre-trend p", "Mean annual wa
         "Median annual wage"]
 md = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
 md += ["| " + " | ".join(str(r[c]) for c in cols) + " |" for _, r in rob.iterrows()]
+md += ["", "Pre-trend p: for the simple, IPW and job-family designs, a joint test that the 2019-21 gaps are zero "
+           "(for IPW partly true by construction, since the weights match 2019-21 growth). For the linear-trend "
+           "design, a test that the pre-release gaps lie on a straight line. * = 95% interval excludes zero. MB3 rows put 2019-20 mean wages (outcome and matching covariates) on BLS's post-2021 method, for occupations where that can be measured reliably; median wages stay official."]
 (TAB / "robustness.md").write_text("\n".join(md) + "\n", encoding="utf-8")
 
 curve = []
@@ -154,7 +167,8 @@ for ax, y in zip(axes, ["log_emp", "log_wage"]):
     ax.set_xticks([])
     ax.set(title=f"{OUTCOMES[y]}: {len(c)} specifications, sorted", ylabel="Effect (%)")
 handles = [plt.Line2D([], [], marker=shapes[e], ls="", color=colors[e], label=ESTIMATORS[e]) for e in ESTIMATORS]
-handles.append(plt.Line2D([], [], marker="o", ls="", color=MUTED, mfc="white", label="hollow = fails pre-trend test"))
+handles.append(plt.Line2D([], [], marker="o", ls="", color=MUTED, mfc="white",
+                          label="hollow = fails (or has no) pre-trend test"))
 fig.legend(handles=handles, loc="lower center", ncol=5, fontsize=8, bbox_to_anchor=(0.5, -0.04))
 fig.tight_layout(rect=(0, 0.05, 1, 1))
 fig.savefig(FIG / "specification_curve.png", bbox_inches="tight")
@@ -167,9 +181,22 @@ for y in ["log_emp", "log_wage"]:
     perm[OUTCOMES[y]] = {"permutation_p": pval, "n_draws": len(draws)}
 pd.DataFrame(perm).T.to_csv(TAB / "permutation.csv")
 
+# ── bootstrap: re-estimates the propensity model in every draw ─────────────────────────────────
+boot = []
+for y in ["log_emp", "log_wage"]:
+    r = did(panel, replace(base, outcome=y), event_study=False)
+    se, draws = bootstrap(panel, replace(base, outcome=y), n_boot=400, seed=1)
+    lo, hi = pct(np.percentile(draws, [2.5, 97.5]))
+    boot.append({"outcome": OUTCOMES[y], "estimate_pct": r.pct, "analytic_se": r.se, "bootstrap_se": se,
+                 "analytic_ci_low_pct": r.pct_ci[0], "analytic_ci_high_pct": r.pct_ci[1],
+                 "bootstrap_ci_low_pct": lo, "bootstrap_ci_high_pct": hi, "n_draws": len(draws)})
+boot = pd.DataFrame(boot)
+boot.round(4).to_csv(TAB / "bootstrap.csv", index=False)
+
 passing = curve[curve.pretrend_p > 0.10]
 print(rob[["Specification", "Employment", "Mean annual wage"]].to_string(index=False))
 print(pd.DataFrame(perm).T)
+print(boot.round(4).to_string(index=False))
 for y in ["log_emp", "log_wage"]:
     s = passing[passing.outcome == y]
     print(f"{y}: {len(s)}/{(curve.outcome == y).sum()} specs pass pre-trends; range {s.pct.min():+.1f} to "

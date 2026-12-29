@@ -8,9 +8,16 @@ Pipeline
    wages employment-weighted) so every unit means the same thing in every year.
 3. Keep a balanced panel: units with employment reported in all seven years.
 4. Attach two exposure scores, both published on SOC 2010 codes and mapped to SOC 2018 with the
-   O*NET 2010->2019 crosswalk:
+   O*NET 2010->2019 crosswalk (combined OEWS codes take the mean of their components, see
+   ``OEWS_COMPONENTS``):
      * ``aioe_lm``  - Language-Modeling AIOE (Felten, Raj & Seamans 2023), exposure to LLMs like ChatGPT
      * ``aioe_gen`` - the original, general AIOE (Felten, Raj & Seamans 2021)
+5. Separately, measure the May 2021 method break for wages (:func:`mb3_wage_adjustment`). BLS switched OEWS
+   to a model-based method (MB3) in May 2021, so the official 2019-20 estimates use the old method. BLS's MB3
+   research estimates for 2019-20 exist only by state x industry; aggregating their non-suppressed cells
+   gives each occupation's 2019-20 mean wage on the new method, which is reliable where those cells
+   cover most of the occupation's employment (``MB3_MIN_COVERAGE``). Employment cannot be rebuilt this way
+   (suppressed cells hold about 13% of the median occupation's employment), so only wages get the check.
 """
 from __future__ import annotations
 
@@ -23,6 +30,9 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw"
 PROCESSED = ROOT / "data" / "processed" / "panel.csv"
+MB3_ADJ = ROOT / "data" / "processed" / "mb3_wage_adjustment.csv"
+MB3_MIN_COVERAGE = 0.7                 # below this the MB3 aggregate is too noisy to use (see REPORT.md)
+TERRITORIES = {"66", "72", "78"}       # Guam, Puerto Rico, Virgin Islands: outside the national OEWS totals
 YEARS = list(range(2019, 2026))
 
 # combined code used in 2019-2020  ->  the separate codes used from 2021 on (matched on BLS titles)
@@ -57,6 +67,25 @@ HYBRID = {
     "47-5098": ["47-5049", "47-5099"],
     "53-3058": ["53-3051", "53-3053", "53-3054"],
     "53-6098": ["53-6032", "53-6099"],
+}
+
+# OEWS publishes some occupations as a combination of SOC 2018 detailed codes (e.g. 31-1120 = home health
+# aides + personal care aides), or keeps a code that O*NET splits differently. The O*NET crosswalk has no row
+# for these combined codes, so they get the mean score of their components (codes as named in the crosswalk).
+# Unmapped, they would silently lose their exposure score, and several are very large occupations.
+OEWS_COMPONENTS = {
+    "13-1020": ["13-1021", "13-1022", "13-1023"],              # buyers and purchasing agents
+    "13-2020": ["13-2022", "13-2023"],                         # property appraisers and assessors
+    "21-1018": ["21-1011", "21-1014"],                         # substance abuse, behavioral and mental health counselors
+    "25-2052": ["25-2055", "25-2056"],                         # special education teachers, kindergarten & elementary
+    "25-9045": ["25-9042", "25-9043", "25-9049"],              # teaching assistants, except postsecondary
+    "29-2010": ["29-2011", "29-2012"],                         # clinical laboratory technologists and technicians
+    "31-1120": ["31-1121", "31-1122"],                         # home health and personal care aides
+    "39-7010": ["39-7011", "39-7012"],                         # tour and travel guides
+    "47-4090": ["47-4091", "47-4099"],                         # miscellaneous construction and related workers
+    "51-2028": ["51-2022", "51-2023"],                         # electrical, electronic & electromechanical assemblers
+    "51-2090": ["51-2092", "51-2099"],                         # miscellaneous assemblers and fabricators
+    "53-1047": ["53-1042", "53-1043", "53-1044", "53-1049"],   # first-line supervisors, transportation & moving
 }
 
 MAJOR_GROUPS = {
@@ -123,6 +152,10 @@ def exposure_scores(oews: pd.DataFrame, raw: Path = RAW) -> pd.DataFrame:
     for name, src in [("aioe_lm", lm), ("aioe_gen", gen)]:
         s18 = xw.merge(src, on="soc2010").groupby("soc2018")["score"].mean()
         scores = s18.to_dict()
+        for unit, parts in OEWS_COMPONENTS.items():
+            known = s18.reindex(parts).dropna()
+            if len(known):
+                scores[unit] = known.mean()
         for unit, kids in HYBRID.items():
             kids = [k for k in kids if k in s18.index]
             if kids:
@@ -143,10 +176,44 @@ def build_panel(raw: Path = RAW) -> pd.DataFrame:
     return panel.sort_values(["unit", "year"]).reset_index(drop=True)
 
 
-def load_panel(path: Path = PROCESSED) -> pd.DataFrame:
-    """The processed panel (built by ``scripts/build_panel.py``), with log outcomes added."""
+def mb3_wage_adjustment(panel: pd.DataFrame, raw: Path = RAW) -> pd.DataFrame:
+    """log(MB3 mean wage / official mean wage) for each unit in May 2019 and 2020.
+
+    The MB3 national mean is the employment-weighted mean over state x sector cells (50 states + DC) that
+    report both employment and a mean wage, after mapping post-2020 codes to the panel's hybrid units.
+    ``mb3_coverage`` is the share of official employment those cells account for."""
+    child_to_unit = {child: unit for unit, kids in HYBRID.items() for child in kids}
+    rows = []
+    for year in (2019, 2020):
+        m = pd.read_csv(raw / "mb3" / f"mb3_{year}_state_sector.csv.gz", dtype=str)
+        m = m[~m["area"].str.zfill(2).isin(TERRITORIES)]
+        emp, wage = pd.to_numeric(m["tot_emp"], errors="coerce"), pd.to_numeric(m["a_mean"], errors="coerce")
+        ok = emp.notna() & wage.notna()
+        unit = m["occ_code"].map(child_to_unit).fillna(m["occ_code"])
+        g = pd.DataFrame({"unit": unit, "e": emp, "ew": emp * wage})[ok].groupby("unit").sum()
+        off = panel[panel["year"] == year].set_index("unit")
+        adj = pd.DataFrame({"year": year, "mb3_log_wage_adj": np.log(g["ew"] / g["e"] / off["a_mean"]),
+                            "mb3_coverage": g["e"] / off["emp"]}).dropna()
+        rows.append(adj.rename_axis("unit").reset_index())
+    return pd.concat(rows, ignore_index=True).sort_values(["unit", "year"]).reset_index(drop=True)
+
+
+def load_panel(path: Path = PROCESSED, mb3_path: Path = MB3_ADJ) -> pd.DataFrame:
+    """The processed panel (built by ``scripts/build_panel.py``), with log outcomes added.
+
+    ``mb3_adj`` holds the 2019-20 MB3 wage adjustment: 0 from 2021, and missing for occupations whose
+    non-suppressed MB3 cells cover less than ``MB3_MIN_COVERAGE`` of their employment in either year.
+    ``Spec(mb3_wages=True)`` adds it to ``log_wage``; ``mb3_sample`` flags the occupations it is defined for."""
     panel = pd.read_csv(path, dtype={"unit": str, "major": str})
     panel["log_emp"] = np.log(panel["emp"])
     panel["log_wage"] = np.log(panel["a_mean"])
     panel["log_wage_median"] = np.log(panel["a_median"])
+    if Path(mb3_path).exists():
+        adj = pd.read_csv(mb3_path, dtype={"unit": str})
+        cov = adj.groupby("unit")["mb3_coverage"].agg(["min", "size"])
+        good = cov.index[(cov["min"] >= MB3_MIN_COVERAGE) & (cov["size"] == 2)]
+        adj = adj[adj["unit"].isin(good)]
+        panel["mb3_sample"] = panel["unit"].isin(good)
+        panel = panel.merge(adj[["unit", "year", "mb3_log_wage_adj"]], on=["unit", "year"], how="left")
+        panel["mb3_adj"] = np.where(panel["year"] >= 2021, 0.0, panel.pop("mb3_log_wage_adj"))
     return panel

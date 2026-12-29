@@ -237,13 +237,13 @@ unit,year,title,emp,a_mean,a_median,aioe_lm,aioe_gen,major,major_name
 13-1011,2023,"Agents and Business Managers of Artists, Performers, and Athletes",12870.000000,132810.000000,84900.000000,1.247628,1.068559,13,Business & financial
 13-1011,2024,"Agents and Business Managers of Artists, Performers, and Athletes",14220.000000,165600.000000,96310.000000,1.247628,1.068559,13,Business & financial
 13-1011,2025,"Agents and Business Managers of Artists, Performers, and Athletes",12620.000000,141580.000000,82890.000000,1.247628,1.068559,13,Business & financial
-13-1020,2019,Buyers and Purchasing Agents,421280.000000,69680.000000,64380.000000,,,13,Business & financial
-13-1020,2020,Buyers and Purchasing Agents,419920.000000,72370.000000,66690.000000,,,13,Business & financial
-13-1020,2021,Buyers and Purchasing Agents,439020.000000,72540.000000,63470.000000,,,13,Business & financial
-13-1020,2022,Buyers and Purchasing Agents,464880.000000,75140.000000,67620.000000,,,13,Business & financial
-13-1020,2023,Buyers and Purchasing Agents,477980.000000,77850.000000,71950.000000,,,13,Business & financial
-13-1020,2024,Buyers and Purchasing Agents,486900.000000,81720.000000,75650.000000,,,13,Business & financial
-13-1020,2025,Buyers and Purchasing Agents,491430.000000,83770.000000,77710.000000,,,13,Business & financial
+13-1020,2019,Buyers and Purchasing Agents,421280.000000,69680.000000,64380.000000,1.007898,1.032237,13,Business & financial
+13-1020,2020,Buyers and Purchasing Agents,419920.000000,72370.000000,66690.000000,1.007898,1.032237,13,Business & financial
+13-1020,2021,Buyers and Purchasing Agents,439020.000000,72540.000000,63470.000000,1.007898,1.032237,13,Business & financial
+13-1020,2022,Buyers and Purchasing Agents,464880.000000,75140.000000,67620.000000,1.007898,1.032237,13,Business & financial
+13-1020,2023,Buyers and Purchasing Agents,477980.000000,77850.000000,71950.000000,1.007898,1.032237,13,Business & financial
+13-1020,2024,Buyers and Purchasing Agents,486900.000000,81720.000000,75650.000000,1.007898,1.032237,13,Business & financial
+13-1020,2025,Buyers and Purchasing Agents,491430.000000,83770.000000,77710.000000,1.007898,1.032237,13,Business & financial
 13-1031,2019,"Claims Adjusters, Examiners, and Investigators",287960.000000,68940.000000,66790.000000,1.106198,1.274024,13,Business & financial
 13-1031,2020,"Claims Adjusters, Examiners, and Investigators",287150.000000,70650.000000,68270.000000,1.106198,1.274024,13,Business & financial
 13-1031,2021,"Claims Adjusters, Examiners, and Investigators",278140.000000,70960.000000,65080.000000,1.106198,1.274024,13,Business & financial
@@ -349,13 +349,13 @@ unit,year,title,emp,a_mean,a_median,aioe_lm,aioe_gen,major,major_name
 13-2011,2023,Accountants and Auditors,1435770.000000,90780.000000,79880.000000,1.214001,1.481956,13,Business & financial
 13-2011,2024,Accountants and Auditors,1448290.000000,93520.000000,81680.000000,1.214001,1.481956,13,Business & financial
 13-2011,2025,Accountants and Auditors,1449500.000000,94750.000000,83680.000000,1.214001,1.481956,13,Business & financial
-13-2020,2019,Property Appraisers and Assessors,56320.000000,63610.000000,57010.000000,,,13,Business & financial
-13-2020,2020,Property Appraisers and Assessors,55990.000000,65630.000000,58650.000000,,,13,Business & financial
-13-2020,2021,Property Appraisers and Assessors,58340.000000,70050.000000,61340.000000,,,13,Business & financial
-13-2020,2022,Property Appraisers and Assessors,59970.000000,80460.000000,61560.000000,,,13,Business & financial
-13-2020,2023,Property Appraisers and Assessors,62090.000000,76110.000000,61630.000000,,,13,Business & financial
-13-2020,2024,Property Appraisers and Assessors,59070.000000,77160.000000,65420.000000,,,13,Business & financial
-13-2020,2025,Property Appraisers and Assessors,57070.000000,75770.000000,67960.000000,,,13,Business & financial
+13-2020,2019,Property Appraisers and Assessors,56320.000000,63610.000000,57010.000000,0.627936,0.841320,13,Business & financial
+13-2020,2020,Property Appraisers and Assessors,55990.000000,65630.000000,58650.000000,0.627936,0.841320,13,Business & financial
+13-2020,2021,Property Appraisers and Assessors,58340.000000,70050.000000,61340.000000,0.627936,0.841320,13,Business & financial
+13-2020,2022,Property Appraisers and Assessors,59970.000000,80460.000000,61560.000000,0.627936,0.841320,13,Business & financial
+13-2020,2023,Property Appraisers and Assessors,62090.000000,76110.000000,61630.000000,0.627936,0.841320,13,Business & financial
+13-2020,2024,Property Appraisers and Assessors,59070.000000,77160.000000,65420.000000,0.627936,0.841320,13,Business & financial
+13-2020,2025,Property Appraisers and Assessors,57070.000000,75770.000000,67960.000000,0.627936,0.841320,13,Business & financial
 13-2031,2019,Budget Analysts,51460.000000,80300.000000,76540.000000,1.299968,1.502988,13,Business & financial
 13-2031,2020,Budget Analysts,49260.000000,82690.000000,78970.000000,1.299968,1.502988,13,Business & financial
 13-2031,2021,Budget Analysts,47440.000000,84240.000000,79940.000000,1.299968,1.502988,13,Business & financial
@@ -1126,13 +1126,13 @@ unit,year,title,emp,a_mean,a_median,aioe_lm,aioe_gen,major,major_name
 21-1015,2023,Rehabilitation Counselors,84750.000000,48430.000000,44040.000000,0.834670,0.502501,21,Community & social service
 21-1015,2024,Rehabilitation Counselors,88930.000000,51260.000000,46110.000000,0.834670,0.502501,21,Community & social service
 21-1015,2025,Rehabilitation Counselors,94740.000000,51820.000000,46850.000000,0.834670,0.502501,21,Community & social service
-21-1018,2019,"Substance Abuse, Behavioral Disorder, and Mental Health Counselors",283540.000000,49950.000000,46240.000000,,,21,Community & social service
-21-1018,2020,"Substance Abuse, Behavioral Disorder, and Mental Health Counselors",293620.000000,51550.000000,47660.000000,,,21,Community & social service
-21-1018,2021,"Substance Abuse, Behavioral Disorder, and Mental Health Counselors",310880.000000,53490.000000,48520.000000,,,21,Community & social service
-21-1018,2022,"Substance Abuse, Behavioral Disorder, and Mental Health Counselors",344970.000000,56230.000000,49710.000000,,,21,Community & social service
-21-1018,2023,"Substance Abuse, Behavioral Disorder, and Mental Health Counselors",397880.000000,60080.000000,53710.000000,,,21,Community & social service
-21-1018,2024,"Substance Abuse, Behavioral Disorder, and Mental Health Counselors",440380.000000,65100.000000,59190.000000,,,21,Community & social service
-21-1018,2025,"Substance Abuse, Behavioral Disorder, and Mental Health Counselors",491930.000000,64440.000000,59350.000000,,,21,Community & social service
+21-1018,2019,"Substance Abuse, Behavioral Disorder, and Mental Health Counselors",283540.000000,49950.000000,46240.000000,1.370426,1.186615,21,Community & social service
+21-1018,2020,"Substance Abuse, Behavioral Disorder, and Mental Health Counselors",293620.000000,51550.000000,47660.000000,1.370426,1.186615,21,Community & social service
+21-1018,2021,"Substance Abuse, Behavioral Disorder, and Mental Health Counselors",310880.000000,53490.000000,48520.000000,1.370426,1.186615,21,Community & social service
+21-1018,2022,"Substance Abuse, Behavioral Disorder, and Mental Health Counselors",344970.000000,56230.000000,49710.000000,1.370426,1.186615,21,Community & social service
+21-1018,2023,"Substance Abuse, Behavioral Disorder, and Mental Health Counselors",397880.000000,60080.000000,53710.000000,1.370426,1.186615,21,Community & social service
+21-1018,2024,"Substance Abuse, Behavioral Disorder, and Mental Health Counselors",440380.000000,65100.000000,59190.000000,1.370426,1.186615,21,Community & social service
+21-1018,2025,"Substance Abuse, Behavioral Disorder, and Mental Health Counselors",491930.000000,64440.000000,59350.000000,1.370426,1.186615,21,Community & social service
 21-1019,2019,"Counselors, All Other",25420.000000,48800.000000,42930.000000,,,21,Community & social service
 21-1019,2020,"Counselors, All Other",27310.000000,50800.000000,45760.000000,,,21,Community & social service
 21-1019,2021,"Counselors, All Other",29480.000000,49730.000000,45160.000000,,,21,Community & social service
@@ -1595,13 +1595,13 @@ unit,year,title,emp,a_mean,a_median,aioe_lm,aioe_gen,major,major_name
 25-2051,2023,"Special Education Teachers, Preschool",24850.000000,76420.000000,65270.000000,0.654658,0.375056,25,Education & library
 25-2051,2024,"Special Education Teachers, Preschool",28200.000000,72610.000000,62190.000000,0.654658,0.375056,25,Education & library
 25-2051,2025,"Special Education Teachers, Preschool",29510.000000,76380.000000,64830.000000,0.654658,0.375056,25,Education & library
-25-2052,2019,"Special Education Teachers, Kindergarten and Elementary School",193830.000000,64420.000000,60460.000000,,,25,Education & library
-25-2052,2020,"Special Education Teachers, Kindergarten and Elementary School",191170.000000,64790.000000,60620.000000,,,25,Education & library
-25-2052,2021,"Special Education Teachers, Kindergarten and Elementary School",187070.000000,67090.000000,61640.000000,,,25,Education & library
-25-2052,2022,"Special Education Teachers, Kindergarten and Elementary School",195010.000000,68580.000000,62390.000000,,,25,Education & library
-25-2052,2023,"Special Education Teachers, Kindergarten and Elementary School",212850.000000,71770.000000,64910.000000,,,25,Education & library
-25-2052,2024,"Special Education Teachers, Kindergarten and Elementary School",231570.000000,70150.000000,63000.000000,,,25,Education & library
-25-2052,2025,"Special Education Teachers, Kindergarten and Elementary School",260870.000000,72650.000000,65120.000000,,,25,Education & library
+25-2052,2019,"Special Education Teachers, Kindergarten and Elementary School",193830.000000,64420.000000,60460.000000,0.937185,0.735749,25,Education & library
+25-2052,2020,"Special Education Teachers, Kindergarten and Elementary School",191170.000000,64790.000000,60620.000000,0.937185,0.735749,25,Education & library
+25-2052,2021,"Special Education Teachers, Kindergarten and Elementary School",187070.000000,67090.000000,61640.000000,0.937185,0.735749,25,Education & library
+25-2052,2022,"Special Education Teachers, Kindergarten and Elementary School",195010.000000,68580.000000,62390.000000,0.937185,0.735749,25,Education & library
+25-2052,2023,"Special Education Teachers, Kindergarten and Elementary School",212850.000000,71770.000000,64910.000000,0.937185,0.735749,25,Education & library
+25-2052,2024,"Special Education Teachers, Kindergarten and Elementary School",231570.000000,70150.000000,63000.000000,0.937185,0.735749,25,Education & library
+25-2052,2025,"Special Education Teachers, Kindergarten and Elementary School",260870.000000,72650.000000,65120.000000,0.937185,0.735749,25,Education & library
 25-2057,2019,"Special Education Teachers, Middle School",85840.000000,65740.000000,61440.000000,1.334401,1.296072,25,Education & library
 25-2057,2020,"Special Education Teachers, Middle School",80110.000000,66300.000000,61820.000000,1.334401,1.296072,25,Education & library
 25-2057,2021,"Special Education Teachers, Middle School",79070.000000,68860.000000,61820.000000,1.334401,1.296072,25,Education & library
@@ -1707,13 +1707,13 @@ unit,year,title,emp,a_mean,a_median,aioe_lm,aioe_gen,major,major_name
 25-9044,2023,"Teaching Assistants, Postsecondary",145960.000000,47030.000000,43750.000000,1.376487,1.111356,25,Education & library
 25-9044,2024,"Teaching Assistants, Postsecondary",155010.000000,47560.000000,44930.000000,1.376487,1.111356,25,Education & library
 25-9044,2025,"Teaching Assistants, Postsecondary",164090.000000,47670.000000,42910.000000,1.376487,1.111356,25,Education & library
-25-9045,2019,"Teaching Assistants, Except Postsecondary",1346910.000000,29640.000000,27920.000000,,,25,Education & library
-25-9045,2020,"Teaching Assistants, Except Postsecondary",1272840.000000,30630.000000,28900.000000,,,25,Education & library
-25-9045,2021,"Teaching Assistants, Except Postsecondary",1187270.000000,31760.000000,29360.000000,,,25,Education & library
-25-9045,2022,"Teaching Assistants, Except Postsecondary",1254240.000000,33740.000000,30920.000000,,,25,Education & library
-25-9045,2023,"Teaching Assistants, Except Postsecondary",1337320.000000,36430.000000,35550.000000,,,25,Education & library
-25-9045,2024,"Teaching Assistants, Except Postsecondary",1375300.000000,35960.000000,35240.000000,,,25,Education & library
-25-9045,2025,"Teaching Assistants, Except Postsecondary",1420350.000000,38290.000000,36780.000000,,,25,Education & library
+25-9045,2019,"Teaching Assistants, Except Postsecondary",1346910.000000,29640.000000,27920.000000,0.747570,0.451664,25,Education & library
+25-9045,2020,"Teaching Assistants, Except Postsecondary",1272840.000000,30630.000000,28900.000000,0.747570,0.451664,25,Education & library
+25-9045,2021,"Teaching Assistants, Except Postsecondary",1187270.000000,31760.000000,29360.000000,0.747570,0.451664,25,Education & library
+25-9045,2022,"Teaching Assistants, Except Postsecondary",1254240.000000,33740.000000,30920.000000,0.747570,0.451664,25,Education & library
+25-9045,2023,"Teaching Assistants, Except Postsecondary",1337320.000000,36430.000000,35550.000000,0.747570,0.451664,25,Education & library
+25-9045,2024,"Teaching Assistants, Except Postsecondary",1375300.000000,35960.000000,35240.000000,0.747570,0.451664,25,Education & library
+25-9045,2025,"Teaching Assistants, Except Postsecondary",1420350.000000,38290.000000,36780.000000,0.747570,0.451664,25,Education & library
 25-9099,2019,"Educational Instruction and Library Workers, All Other",129040.000000,45970.000000,40310.000000,,,25,Education & library
 25-9099,2020,"Educational Instruction and Library Workers, All Other",142550.000000,47210.000000,41570.000000,,,25,Education & library
 25-9099,2021,"Educational Instruction and Library Workers, All Other",155950.000000,49650.000000,46300.000000,,,25,Education & library
@@ -2232,13 +2232,13 @@ unit,year,title,emp,a_mean,a_median,aioe_lm,aioe_gen,major,major_name
 29-1298,2023,"Acupuncturists and Healthcare Diagnosing or Treating Practitioners, All Other",40470.000000,114676.061280,101097.365950,0.678828,0.710957,29,Healthcare practitioners
 29-1298,2024,"Acupuncturists and Healthcare Diagnosing or Treating Practitioners, All Other",39310.000000,120321.587382,106088.697532,0.678828,0.710957,29,Healthcare practitioners
 29-1298,2025,"Acupuncturists and Healthcare Diagnosing or Treating Practitioners, All Other",36460.000000,118932.320351,106798.011519,0.678828,0.710957,29,Healthcare practitioners
-29-2010,2019,Clinical Laboratory Technologists and Technicians,326020.000000,54780.000000,53120.000000,,,29,Healthcare practitioners
-29-2010,2020,Clinical Laboratory Technologists and Technicians,326220.000000,55990.000000,54180.000000,,,29,Healthcare practitioners
-29-2010,2021,Clinical Laboratory Technologists and Technicians,318780.000000,56910.000000,57800.000000,,,29,Healthcare practitioners
-29-2010,2022,Clinical Laboratory Technologists and Technicians,333600.000000,59130.000000,57380.000000,,,29,Healthcare practitioners
-29-2010,2023,Clinical Laboratory Technologists and Technicians,334380.000000,62870.000000,60780.000000,,,29,Healthcare practitioners
-29-2010,2024,Clinical Laboratory Technologists and Technicians,343040.000000,65320.000000,61890.000000,,,29,Healthcare practitioners
-29-2010,2025,Clinical Laboratory Technologists and Technicians,332940.000000,67350.000000,62930.000000,,,29,Healthcare practitioners
+29-2010,2019,Clinical Laboratory Technologists and Technicians,326020.000000,54780.000000,53120.000000,-0.102459,0.179522,29,Healthcare practitioners
+29-2010,2020,Clinical Laboratory Technologists and Technicians,326220.000000,55990.000000,54180.000000,-0.102459,0.179522,29,Healthcare practitioners
+29-2010,2021,Clinical Laboratory Technologists and Technicians,318780.000000,56910.000000,57800.000000,-0.102459,0.179522,29,Healthcare practitioners
+29-2010,2022,Clinical Laboratory Technologists and Technicians,333600.000000,59130.000000,57380.000000,-0.102459,0.179522,29,Healthcare practitioners
+29-2010,2023,Clinical Laboratory Technologists and Technicians,334380.000000,62870.000000,60780.000000,-0.102459,0.179522,29,Healthcare practitioners
+29-2010,2024,Clinical Laboratory Technologists and Technicians,343040.000000,65320.000000,61890.000000,-0.102459,0.179522,29,Healthcare practitioners
+29-2010,2025,Clinical Laboratory Technologists and Technicians,332940.000000,67350.000000,62930.000000,-0.102459,0.179522,29,Healthcare practitioners
 29-2031,2019,Cardiovascular Technologists and Technicians,56110.000000,59600.000000,57720.000000,-0.131293,-0.090953,29,Healthcare practitioners
 29-2031,2020,Cardiovascular Technologists and Technicians,55980.000000,60940.000000,59100.000000,-0.131293,-0.090953,29,Healthcare practitioners
 29-2031,2021,Cardiovascular Technologists and Technicians,55760.000000,62020.000000,60570.000000,-0.131293,-0.090953,29,Healthcare practitioners
@@ -2379,13 +2379,13 @@ unit,year,title,emp,a_mean,a_median,aioe_lm,aioe_gen,major,major_name
 29-9098,2023,"Health Information Technologists, Medical Registrars, Surgical Assistants, and Healthcare Practitioners and Technical Workers, All Other",90110.000000,69424.481190,62453.861947,0.282286,0.250682,29,Healthcare practitioners
 29-9098,2024,"Health Information Technologists, Medical Registrars, Surgical Assistants, and Healthcare Practitioners and Technical Workers, All Other",97450.000000,71871.232427,64418.888661,0.282286,0.250682,29,Healthcare practitioners
 29-9098,2025,"Health Information Technologists, Medical Registrars, Surgical Assistants, and Healthcare Practitioners and Technical Workers, All Other",95380.000000,75084.670791,66916.606207,0.282286,0.250682,29,Healthcare practitioners
-31-1120,2019,Home Health and Personal Care Aides,3161500.000000,26440.000000,25280.000000,,,31,Healthcare support
-31-1120,2020,Home Health and Personal Care Aides,3211590.000000,28060.000000,27080.000000,,,31,Healthcare support
-31-1120,2021,Home Health and Personal Care Aides,3366480.000000,29260.000000,29430.000000,,,31,Healthcare support
-31-1120,2022,Home Health and Personal Care Aides,3504230.000000,30930.000000,30180.000000,,,31,Healthcare support
-31-1120,2023,Home Health and Personal Care Aides,3689350.000000,33380.000000,33530.000000,,,31,Healthcare support
-31-1120,2024,Home Health and Personal Care Aides,3988140.000000,34990.000000,34900.000000,,,31,Healthcare support
-31-1120,2025,Home Health and Personal Care Aides,4305810.000000,36120.000000,35800.000000,,,31,Healthcare support
+31-1120,2019,Home Health and Personal Care Aides,3161500.000000,26440.000000,25280.000000,-0.305429,-0.609360,31,Healthcare support
+31-1120,2020,Home Health and Personal Care Aides,3211590.000000,28060.000000,27080.000000,-0.305429,-0.609360,31,Healthcare support
+31-1120,2021,Home Health and Personal Care Aides,3366480.000000,29260.000000,29430.000000,-0.305429,-0.609360,31,Healthcare support
+31-1120,2022,Home Health and Personal Care Aides,3504230.000000,30930.000000,30180.000000,-0.305429,-0.609360,31,Healthcare support
+31-1120,2023,Home Health and Personal Care Aides,3689350.000000,33380.000000,33530.000000,-0.305429,-0.609360,31,Healthcare support
+31-1120,2024,Home Health and Personal Care Aides,3988140.000000,34990.000000,34900.000000,-0.305429,-0.609360,31,Healthcare support
+31-1120,2025,Home Health and Personal Care Aides,4305810.000000,36120.000000,35800.000000,-0.305429,-0.609360,31,Healthcare support
 31-1131,2019,Nursing Assistants,1419920.000000,30720.000000,29660.000000,-0.514847,-0.904021,31,Healthcare support
 31-1131,2020,Nursing Assistants,1371050.000000,32050.000000,30850.000000,-0.514847,-0.904021,31,Healthcare support
 31-1131,2021,Nursing Assistants,1314830.000000,33250.000000,30310.000000,-0.514847,-0.904021,31,Healthcare support
@@ -3009,13 +3009,13 @@ unit,year,title,emp,a_mean,a_median,aioe_lm,aioe_gen,major,major_name
 39-6012,2023,Concierges,41020.000000,40230.000000,37150.000000,1.070776,0.855832,39,Personal care & service
 39-6012,2024,Concierges,44200.000000,40770.000000,37320.000000,1.070776,0.855832,39,Personal care & service
 39-6012,2025,Concierges,49240.000000,42510.000000,38950.000000,1.070776,0.855832,39,Personal care & service
-39-7010,2019,Tour and Travel Guides,48710.000000,30670.000000,27600.000000,,,39,Personal care & service
-39-7010,2020,Tour and Travel Guides,38030.000000,32200.000000,29460.000000,,,39,Personal care & service
-39-7010,2021,Tour and Travel Guides,30980.000000,33200.000000,29780.000000,,,39,Personal care & service
-39-7010,2022,Tour and Travel Guides,41180.000000,37790.000000,34440.000000,,,39,Personal care & service
-39-7010,2023,Tour and Travel Guides,46760.000000,40280.000000,36060.000000,,,39,Personal care & service
-39-7010,2024,Tour and Travel Guides,49010.000000,43090.000000,36660.000000,,,39,Personal care & service
-39-7010,2025,Tour and Travel Guides,53500.000000,43720.000000,38120.000000,,,39,Personal care & service
+39-7010,2019,Tour and Travel Guides,48710.000000,30670.000000,27600.000000,0.644145,0.482739,39,Personal care & service
+39-7010,2020,Tour and Travel Guides,38030.000000,32200.000000,29460.000000,0.644145,0.482739,39,Personal care & service
+39-7010,2021,Tour and Travel Guides,30980.000000,33200.000000,29780.000000,0.644145,0.482739,39,Personal care & service
+39-7010,2022,Tour and Travel Guides,41180.000000,37790.000000,34440.000000,0.644145,0.482739,39,Personal care & service
+39-7010,2023,Tour and Travel Guides,46760.000000,40280.000000,36060.000000,0.644145,0.482739,39,Personal care & service
+39-7010,2024,Tour and Travel Guides,49010.000000,43090.000000,36660.000000,0.644145,0.482739,39,Personal care & service
+39-7010,2025,Tour and Travel Guides,53500.000000,43720.000000,38120.000000,0.644145,0.482739,39,Personal care & service
 39-9011,2019,Childcare Workers,561520.000000,25510.000000,24230.000000,-0.167496,-0.383479,39,Personal care & service
 39-9011,2020,Childcare Workers,494360.000000,26790.000000,25460.000000,-0.167496,-0.383479,39,Personal care & service
 39-9011,2021,Childcare Workers,438520.000000,27680.000000,27490.000000,-0.167496,-0.383479,39,Personal care & service
@@ -3989,13 +3989,13 @@ unit,year,title,emp,a_mean,a_median,aioe_lm,aioe_gen,major,major_name
 47-4071,2023,Septic Tank Servicers and Sewer Pipe Cleaners,27900.000000,49590.000000,46910.000000,-1.260409,-1.210591,47,Construction & extraction
 47-4071,2024,Septic Tank Servicers and Sewer Pipe Cleaners,29050.000000,52730.000000,49140.000000,-1.260409,-1.210591,47,Construction & extraction
 47-4071,2025,Septic Tank Servicers and Sewer Pipe Cleaners,30650.000000,53500.000000,49880.000000,-1.260409,-1.210591,47,Construction & extraction
-47-4090,2019,Miscellaneous Construction and Related Workers,32040.000000,44030.000000,39720.000000,,,47,Construction & extraction
-47-4090,2020,Miscellaneous Construction and Related Workers,32050.000000,44180.000000,39660.000000,,,47,Construction & extraction
-47-4090,2021,Miscellaneous Construction and Related Workers,30920.000000,45370.000000,39850.000000,,,47,Construction & extraction
-47-4090,2022,Miscellaneous Construction and Related Workers,29880.000000,48620.000000,44890.000000,,,47,Construction & extraction
-47-4090,2023,Miscellaneous Construction and Related Workers,28930.000000,51670.000000,47090.000000,,,47,Construction & extraction
-47-4090,2024,Miscellaneous Construction and Related Workers,33530.000000,52910.000000,48120.000000,,,47,Construction & extraction
-47-4090,2025,Miscellaneous Construction and Related Workers,28380.000000,55130.000000,49910.000000,,,47,Construction & extraction
+47-4090,2019,Miscellaneous Construction and Related Workers,32040.000000,44030.000000,39720.000000,-0.910265,-0.927787,47,Construction & extraction
+47-4090,2020,Miscellaneous Construction and Related Workers,32050.000000,44180.000000,39660.000000,-0.910265,-0.927787,47,Construction & extraction
+47-4090,2021,Miscellaneous Construction and Related Workers,30920.000000,45370.000000,39850.000000,-0.910265,-0.927787,47,Construction & extraction
+47-4090,2022,Miscellaneous Construction and Related Workers,29880.000000,48620.000000,44890.000000,-0.910265,-0.927787,47,Construction & extraction
+47-4090,2023,Miscellaneous Construction and Related Workers,28930.000000,51670.000000,47090.000000,-0.910265,-0.927787,47,Construction & extraction
+47-4090,2024,Miscellaneous Construction and Related Workers,33530.000000,52910.000000,48120.000000,-0.910265,-0.927787,47,Construction & extraction
+47-4090,2025,Miscellaneous Construction and Related Workers,28380.000000,55130.000000,49910.000000,-0.910265,-0.927787,47,Construction & extraction
 47-5011,2019,"Derrick Operators, Oil and Gas",12110.000000,48030.000000,46990.000000,-1.390568,-1.415002,47,Construction & extraction
 47-5011,2020,"Derrick Operators, Oil and Gas",9350.000000,50280.000000,47920.000000,-1.390568,-1.415002,47,Construction & extraction
 47-5011,2021,"Derrick Operators, Oil and Gas",7880.000000,52140.000000,47230.000000,-1.390568,-1.415002,47,Construction & extraction
@@ -4458,13 +4458,13 @@ unit,year,title,emp,a_mean,a_median,aioe_lm,aioe_gen,major,major_name
 51-2021,2023,"Coil Winders, Tapers, and Finishers",11900.000000,46020.000000,44890.000000,-0.868913,-0.828972,51,Production
 51-2021,2024,"Coil Winders, Tapers, and Finishers",12170.000000,48940.000000,47260.000000,-0.868913,-0.828972,51,Production
 51-2021,2025,"Coil Winders, Tapers, and Finishers",12840.000000,50470.000000,48220.000000,-0.868913,-0.828972,51,Production
-51-2028,2019,"Electrical, Electronic, and Electromechanical Assemblers, Except Coil Winders, Tapers, and Finishers",285190.000000,36930.000000,34810.000000,,,51,Production
-51-2028,2020,"Electrical, Electronic, and Electromechanical Assemblers, Except Coil Winders, Tapers, and Finishers",283800.000000,38750.000000,36390.000000,,,51,Production
-51-2028,2021,"Electrical, Electronic, and Electromechanical Assemblers, Except Coil Winders, Tapers, and Finishers",271920.000000,39630.000000,37460.000000,,,51,Production
-51-2028,2022,"Electrical, Electronic, and Electromechanical Assemblers, Except Coil Winders, Tapers, and Finishers",275510.000000,41770.000000,38580.000000,,,51,Production
-51-2028,2023,"Electrical, Electronic, and Electromechanical Assemblers, Except Coil Winders, Tapers, and Finishers",267440.000000,43740.000000,40490.000000,,,51,Production
-51-2028,2024,"Electrical, Electronic, and Electromechanical Assemblers, Except Coil Winders, Tapers, and Finishers",261140.000000,45930.000000,44040.000000,,,51,Production
-51-2028,2025,"Electrical, Electronic, and Electromechanical Assemblers, Except Coil Winders, Tapers, and Finishers",246970.000000,47660.000000,45850.000000,,,51,Production
+51-2028,2019,"Electrical, Electronic, and Electromechanical Assemblers, Except Coil Winders, Tapers, and Finishers",285190.000000,36930.000000,34810.000000,-0.701995,-0.561304,51,Production
+51-2028,2020,"Electrical, Electronic, and Electromechanical Assemblers, Except Coil Winders, Tapers, and Finishers",283800.000000,38750.000000,36390.000000,-0.701995,-0.561304,51,Production
+51-2028,2021,"Electrical, Electronic, and Electromechanical Assemblers, Except Coil Winders, Tapers, and Finishers",271920.000000,39630.000000,37460.000000,-0.701995,-0.561304,51,Production
+51-2028,2022,"Electrical, Electronic, and Electromechanical Assemblers, Except Coil Winders, Tapers, and Finishers",275510.000000,41770.000000,38580.000000,-0.701995,-0.561304,51,Production
+51-2028,2023,"Electrical, Electronic, and Electromechanical Assemblers, Except Coil Winders, Tapers, and Finishers",267440.000000,43740.000000,40490.000000,-0.701995,-0.561304,51,Production
+51-2028,2024,"Electrical, Electronic, and Electromechanical Assemblers, Except Coil Winders, Tapers, and Finishers",261140.000000,45930.000000,44040.000000,-0.701995,-0.561304,51,Production
+51-2028,2025,"Electrical, Electronic, and Electromechanical Assemblers, Except Coil Winders, Tapers, and Finishers",246970.000000,47660.000000,45850.000000,-0.701995,-0.561304,51,Production
 51-2031,2019,Engine and Other Machine Assemblers,45980.000000,46570.000000,45660.000000,-1.044632,-0.956145,51,Production
 51-2031,2020,Engine and Other Machine Assemblers,41510.000000,47190.000000,45770.000000,-1.044632,-0.956145,51,Production
 51-2031,2021,Engine and Other Machine Assemblers,45990.000000,48110.000000,47440.000000,-1.044632,-0.956145,51,Production
@@ -4493,13 +4493,13 @@ unit,year,title,emp,a_mean,a_median,aioe_lm,aioe_gen,major,major_name
 51-2061,2023,Timing Device Assemblers and Adjusters,400.000000,52840.000000,48840.000000,-0.635450,-0.255299,51,Production
 51-2061,2024,Timing Device Assemblers and Adjusters,230.000000,42410.000000,40790.000000,-0.635450,-0.255299,51,Production
 51-2061,2025,Timing Device Assemblers and Adjusters,250.000000,56720.000000,62620.000000,-0.635450,-0.255299,51,Production
-51-2090,2019,Miscellaneous Assemblers and Fabricators,1371920.000000,34800.000000,32350.000000,,,51,Production
-51-2090,2020,Miscellaneous Assemblers and Fabricators,1258780.000000,35980.000000,33550.000000,,,51,Production
-51-2090,2021,Miscellaneous Assemblers and Fabricators,1328550.000000,37780.000000,36590.000000,,,51,Production
-51-2090,2022,Miscellaneous Assemblers and Fabricators,1454130.000000,40250.000000,37280.000000,,,51,Production
-51-2090,2023,Miscellaneous Assemblers and Fabricators,1489280.000000,42400.000000,38920.000000,,,51,Production
-51-2090,2024,Miscellaneous Assemblers and Fabricators,1457800.000000,44860.000000,42210.000000,,,51,Production
-51-2090,2025,Miscellaneous Assemblers and Fabricators,1405030.000000,46660.000000,44650.000000,,,51,Production
+51-2090,2019,Miscellaneous Assemblers and Fabricators,1371920.000000,34800.000000,32350.000000,-0.831601,-0.830544,51,Production
+51-2090,2020,Miscellaneous Assemblers and Fabricators,1258780.000000,35980.000000,33550.000000,-0.831601,-0.830544,51,Production
+51-2090,2021,Miscellaneous Assemblers and Fabricators,1328550.000000,37780.000000,36590.000000,-0.831601,-0.830544,51,Production
+51-2090,2022,Miscellaneous Assemblers and Fabricators,1454130.000000,40250.000000,37280.000000,-0.831601,-0.830544,51,Production
+51-2090,2023,Miscellaneous Assemblers and Fabricators,1489280.000000,42400.000000,38920.000000,-0.831601,-0.830544,51,Production
+51-2090,2024,Miscellaneous Assemblers and Fabricators,1457800.000000,44860.000000,42210.000000,-0.831601,-0.830544,51,Production
+51-2090,2025,Miscellaneous Assemblers and Fabricators,1405030.000000,46660.000000,44650.000000,-0.831601,-0.830544,51,Production
 51-3011,2019,Bakers,184990.000000,29630.000000,27700.000000,-0.474294,-0.385299,51,Production
 51-3011,2020,Bakers,168890.000000,31060.000000,29400.000000,-0.474294,-0.385299,51,Production
 51-3011,2021,Bakers,181800.000000,32300.000000,29750.000000,-0.474294,-0.385299,51,Production
@@ -5179,13 +5179,13 @@ unit,year,title,emp,a_mean,a_median,aioe_lm,aioe_gen,major,major_name
 53-1041,2023,Aircraft Cargo Handling Supervisors,9020.000000,64950.000000,58920.000000,-0.751108,-0.709190,53,Transportation & moving
 53-1041,2024,Aircraft Cargo Handling Supervisors,10160.000000,66190.000000,63940.000000,-0.751108,-0.709190,53,Transportation & moving
 53-1041,2025,Aircraft Cargo Handling Supervisors,9760.000000,65010.000000,58170.000000,-0.751108,-0.709190,53,Transportation & moving
-53-1047,2019,"First-Line Supervisors of Transportation and Material Moving Workers, Except Aircraft Cargo Handling Supervisors",455390.000000,57840.000000,55060.000000,,,53,Transportation & moving
-53-1047,2020,"First-Line Supervisors of Transportation and Material Moving Workers, Except Aircraft Cargo Handling Supervisors",477430.000000,58300.000000,54870.000000,,,53,Transportation & moving
-53-1047,2021,"First-Line Supervisors of Transportation and Material Moving Workers, Except Aircraft Cargo Handling Supervisors",549260.000000,58580.000000,54850.000000,,,53,Transportation & moving
-53-1047,2022,"First-Line Supervisors of Transportation and Material Moving Workers, Except Aircraft Cargo Handling Supervisors",591760.000000,60850.000000,57860.000000,,,53,Transportation & moving
-53-1047,2023,"First-Line Supervisors of Transportation and Material Moving Workers, Except Aircraft Cargo Handling Supervisors",594330.000000,63840.000000,60510.000000,,,53,Transportation & moving
-53-1047,2024,"First-Line Supervisors of Transportation and Material Moving Workers, Except Aircraft Cargo Handling Supervisors",605510.000000,65670.000000,61890.000000,,,53,Transportation & moving
-53-1047,2025,"First-Line Supervisors of Transportation and Material Moving Workers, Except Aircraft Cargo Handling Supervisors",623640.000000,66860.000000,62890.000000,,,53,Transportation & moving
+53-1047,2019,"First-Line Supervisors of Transportation and Material Moving Workers, Except Aircraft Cargo Handling Supervisors",455390.000000,57840.000000,55060.000000,0.155459,0.174437,53,Transportation & moving
+53-1047,2020,"First-Line Supervisors of Transportation and Material Moving Workers, Except Aircraft Cargo Handling Supervisors",477430.000000,58300.000000,54870.000000,0.155459,0.174437,53,Transportation & moving
+53-1047,2021,"First-Line Supervisors of Transportation and Material Moving Workers, Except Aircraft Cargo Handling Supervisors",549260.000000,58580.000000,54850.000000,0.155459,0.174437,53,Transportation & moving
+53-1047,2022,"First-Line Supervisors of Transportation and Material Moving Workers, Except Aircraft Cargo Handling Supervisors",591760.000000,60850.000000,57860.000000,0.155459,0.174437,53,Transportation & moving
+53-1047,2023,"First-Line Supervisors of Transportation and Material Moving Workers, Except Aircraft Cargo Handling Supervisors",594330.000000,63840.000000,60510.000000,0.155459,0.174437,53,Transportation & moving
+53-1047,2024,"First-Line Supervisors of Transportation and Material Moving Workers, Except Aircraft Cargo Handling Supervisors",605510.000000,65670.000000,61890.000000,0.155459,0.174437,53,Transportation & moving
+53-1047,2025,"First-Line Supervisors of Transportation and Material Moving Workers, Except Aircraft Cargo Handling Supervisors",623640.000000,66860.000000,62890.000000,0.155459,0.174437,53,Transportation & moving
 53-2011,2019,"Airline Pilots, Copilots, and Flight Engineers",84520.000000,174870.000000,147220.000000,-0.758490,-0.207063,53,Transportation & moving
 53-2011,2020,"Airline Pilots, Copilots, and Flight Engineers",83550.000000,186870.000000,160970.000000,-0.758490,-0.207063,53,Transportation & moving
 53-2011,2021,"Airline Pilots, Copilots, and Flight Engineers",81310.000000,198190.000000,202180.000000,-0.758490,-0.207063,53,Transportation & moving

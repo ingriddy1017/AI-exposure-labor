@@ -10,9 +10,11 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements-dev.txt
-      - name: Rebuild the panel from raw data and check it matches the committed copy
+      - name: Rebuild the panel and MB3 wage check from raw data and check they match the committed copies
         run: |
           cp data/processed/panel.csv /tmp/panel_committed.csv
+          cp data/processed/mb3_wage_adjustment.csv /tmp/mb3_committed.csv
           python scripts/build_panel.py
           python -c "import pandas as pd; a=pd.read_csv('/tmp/panel_committed.csv'); b=pd.read_csv('data/processed/panel.csv'); pd.testing.assert_frame_equal(a, b)"
+          python -c "import pandas as pd; a=pd.read_csv('/tmp/mb3_committed.csv'); b=pd.read_csv('data/processed/mb3_wage_adjustment.csv'); pd.testing.assert_frame_equal(a, b)"
       - run: pytest -q

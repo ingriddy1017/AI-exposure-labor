@@ -16,8 +16,9 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from aiexposure import (ESTIMATORS, MAJOR_GROUPS, MEASURES, OUTCOMES, PS_COVARIATES, TREATMENTS, Spec,  # noqa: E402
-                        balance_table, by_family, did, dose_response, load_panel, permutation_test)
+from aiexposure import (CLUSTERS, ESTIMATORS, MAJOR_GROUPS, MEASURES, OUTCOMES, PS_COVARIATES,  # noqa: E402
+                        TREATMENTS, Spec, balance_table, bootstrap, by_family, did, dose_response, load_panel,
+                        permutation_test)
 from aiexposure.estimators import build_sample  # noqa: E402
 
 # ── palette (xkcd hues; checked for colour-vision-deficiency separation on white) ────────────────
@@ -60,13 +61,20 @@ def run_perm(key: tuple, n: int):
 
 
 @st.cache_data(show_spinner=False)
-def run_curve(outcome: str, placebo: bool):
+def run_boot(key: tuple, n: int):
+    return bootstrap(get_panel(), Spec(**dict(key)), n_boot=n)
+
+
+@st.cache_data(show_spinner=False)
+def run_curve(outcome: str, placebo: bool, emp_weighted: bool = False, cluster: str = "unit",
+              mb3_wages: bool = False):
     rows = []
     for m in MEASURES:
         for t in ["median", "tercile", "quartile"]:
             for e in ESTIMATORS:
                 for ps in [2023, 2024]:
-                    s = Spec(outcome=outcome, measure=m, treatment=t, estimator=e, post_start=ps, placebo=placebo)
+                    s = Spec(outcome=outcome, measure=m, treatment=t, estimator=e, post_start=ps, placebo=placebo,
+                             emp_weighted=emp_weighted, cluster=cluster, mb3_wages=mb3_wages)
                     if placebo and ps == 2024:
                         continue
                     r = did(get_panel(), s)
@@ -105,9 +113,11 @@ def show(fig: go.Figure, data: pd.DataFrame | None = None) -> None:
             st.dataframe(data, hide_index=True)
 
 
-def chatgpt_line(fig: go.Figure) -> None:
-    fig.add_vline(x=2022.5, line=dict(color=MUTED, dash="dash", width=1))
-    fig.add_annotation(x=2022.5, y=1, yref="paper", text="ChatGPT (Nov 2022)", showarrow=False,
+def chatgpt_line(fig: go.Figure, placebo: bool = False) -> None:
+    """Dashed line at the release: the real one (between May 2022 and May 2023) or the placebo's fake 2021 one."""
+    x, text = (2020.5, "Fake release (placebo)") if placebo else (2022.5, "ChatGPT (Nov 2022)")
+    fig.add_vline(x=x, line=dict(color=MUTED, dash="dash", width=1))
+    fig.add_annotation(x=x, y=1, yref="paper", text=text, showarrow=False,
                        xanchor="left", yanchor="top", font=dict(size=11, color=MUTED))
 
 
@@ -124,7 +134,8 @@ CAP_CODE = {0.99: "99", 0.95: "95"}
 DEFAULT_STATE = {"outcome": DEFAULT.outcome, "estimator": DEFAULT.estimator, "treatment": DEFAULT.treatment,
                  "measure": DEFAULT.measure, "post_start": DEFAULT.post_start, "placebo": DEFAULT.placebo,
                  "exclude": [], "trim": DEFAULT.trim, "cap": CAP_LABEL[DEFAULT.cap],
-                 "covs": list(DEFAULT.ps_covariates)}
+                 "covs": list(DEFAULT.ps_covariates), "emp_weighted": DEFAULT.emp_weighted,
+                 "cluster": DEFAULT.cluster, "mb3_wages": DEFAULT.mb3_wages}
 PRESETS = {
     "Preferred design": {},
     "Naive comparison": {"estimator": "twfe"},
@@ -160,6 +171,12 @@ def state_from_url() -> dict:
         pass
     if (v := _lookup(CAP_CODE, q.get("cap"))):
         out["cap"] = CAP_LABEL[v]
+    if q.get("ew") == "1":
+        out["emp_weighted"] = True
+    if q.get("mb3") == "1":
+        out["mb3_wages"] = True
+    if q.get("cl") in CLUSTERS:
+        out["cluster"] = q["cl"]
     if q.get("ps"):
         covs = [c for c in q["ps"].split(",") if c in PS_COVARIATES]
         if covs:
@@ -179,6 +196,9 @@ def url_from_spec(spec: Spec) -> dict:
     if spec.post_start != DEFAULT.post_start: q["post"] = str(spec.post_start)
     if spec.placebo: q["placebo"] = "1"
     if spec.exclude_majors: q["drop"] = ",".join(spec.exclude_majors)
+    if spec.emp_weighted: q["ew"] = "1"
+    if spec.mb3_wages: q["mb3"] = "1"
+    if spec.cluster != DEFAULT.cluster: q["cl"] = spec.cluster
     if spec.estimator == "ipw":
         if spec.trim != DEFAULT.trim: q["trim"] = f"{spec.trim:.2f}"
         if spec.cap is not None: q["cap"] = CAP_CODE[spec.cap]
@@ -215,9 +235,10 @@ with st.sidebar:
     st.caption("Defaults are the preferred design. Change anything and every result re-estimates.")
     outcome = st.radio("Outcome", list(OUTCOMES), format_func=OUTCOMES.get, key="outcome")
     estimator = st.selectbox("Estimator", list(ESTIMATORS), format_func=ESTIMATORS.get, key="estimator",
-                             help="IPW reweights comparison occupations to match exposed ones on pre-2022 pay "
-                                  "and growth. Job-family effects compare only within SOC major groups. "
-                                  "The linear-trend model assumes the 2019-22 gap would have kept growing.")
+                             help="IPW reweights comparison occupations to match exposed ones on 2019 pay and "
+                                  "size and 2019-21 growth. Job-family effects compare only within SOC major "
+                                  "groups. The linear-trend model fits a straight line to the pre-release gap "
+                                  "and measures how far the later years depart from it.")
     treat_opts = [t for t in TREATMENTS if not (estimator == "ipw" and t == "continuous")]
     if ss["treatment"] not in treat_opts:
         ss["treatment"] = DEFAULT.treatment
@@ -228,11 +249,26 @@ with st.sidebar:
                                   help="Each May estimate pools three years of surveys, so May 2023 is mostly "
                                        "pre-ChatGPT. Starting in 2024 asks about the clearly-post period.")
     placebo = st.toggle("Placebo: pretend ChatGPT arrived in 2021", key="placebo",
-                        help="Uses only 2019-2022 data. A credible design should find ~0 here.")
+                        help="Uses only 2019-2022 data, with 2021-22 as the fake 'after' period. IPW then "
+                             "matches on 2019-20 growth only. A credible design should find about 0 here.")
 
     st.subheader("Sample")
     exclude = st.multiselect("Drop job families", list(MAJOR_GROUPS), format_func=MAJOR_GROUPS.get,
                              key="exclude", placeholder="None dropped")
+    emp_weighted = st.toggle("Weight occupations by 2019 employment", key="emp_weighted",
+                             help="Off: every occupation counts equally, so the answer is about the typical "
+                                  "occupation. On: big occupations count more, so the answer is about the "
+                                  "typical worker. A few very large occupations then dominate.")
+    mb3_wages = st.toggle("Put 2019-20 wages on BLS's new method (MB3)", key="mb3_wages",
+                          help="BLS changed how it estimates OEWS in May 2021, so the official 2019-20 figures "
+                               "use the old method. This swaps in BLS's research estimates on the new method for "
+                               "2019-20 mean wages. They exist only by state and industry, so the national figure "
+                               "is reliable only for the 547 occupations where the published cells cover at "
+                               "least 70% of employment; the sample is limited to those.")
+    cluster = st.selectbox("Cluster standard errors by", list(CLUSTERS), format_func=CLUSTERS.get, key="cluster",
+                           help="Occupation clusters allow each occupation's errors to be correlated over time. "
+                                "Minor-group clusters also allow related occupations (e.g. all software jobs) "
+                                "to share shocks, which gives wider, more cautious intervals.")
 
     trim, cap, covs = DEFAULT.trim, DEFAULT.cap, DEFAULT.ps_covariates
     if estimator == "ipw":
@@ -252,7 +288,8 @@ with st.sidebar:
     st.button("Reset to preferred specification", width="stretch", on_click=reset_all)
 
 spec = Spec(outcome=outcome, measure=measure, treatment=treatment, estimator=estimator, post_start=post_start,
-            exclude_majors=tuple(sorted(exclude)), trim=trim, cap=cap, ps_covariates=covs, placebo=placebo)
+            exclude_majors=tuple(sorted(exclude)), trim=trim, cap=cap, ps_covariates=covs, placebo=placebo,
+            emp_weighted=emp_weighted, cluster=cluster, mb3_wages=mb3_wages)
 binary = treatment != "continuous"
 if dict(st.query_params) != url_from_spec(spec):
     st.query_params.from_dict(url_from_spec(spec))
@@ -264,7 +301,7 @@ st.markdown(
     """<header class="hero">
     <div class="kicker">Causal inference · U.S. labor market · 2019–2025</div>
     <h1>Did ChatGPT change jobs or pay in AI-exposed occupations?</h1>
-    <p>Difference-in-differences on <strong>736 U.S. occupations</strong>, BLS Occupational Employment and Wage
+    <p>Difference-in-differences on <strong>748 U.S. occupations</strong>, BLS Occupational Employment and Wage
     Statistics, May 2019–2025. Exposed occupations are compared with less-exposed ones before and after ChatGPT's
     release on Nov 30, 2022. Change the design in the sidebar (tap <strong>»</strong> at the top left on a
     phone) and watch the answer move.</p>
@@ -279,32 +316,50 @@ except Exception as exc:                                   # e.g. a sample too s
     st.stop()
 
 unit_word = "per 1 SD of exposure" if not binary else "exposed vs. comparison"
-pre_ok = r.pretrend_p > 0.10
+testable = not np.isnan(r.pretrend_p)
+pre_ok = testable and r.pretrend_p > 0.10
+pre_years = "2019" if spec.placebo else "2019, 2020 and 2021"
+if estimator == "trend":
+    pre_help = ("The linear-trend model allows the gap to drift in a straight line before the release, so this "
+                "tests whether the pre-release gaps depart from a straight line." +
+                (" The placebo has only two pre-release years, and two points always fit a line, so there is "
+                 "nothing to test." if not testable else ""))
+elif estimator == "ipw":
+    pre_help = (f"Joint test that the exposed–comparison gap was flat in {pre_years}. The weights already match "
+                + ("2019→20 growth" if spec.placebo else "2019→21 growth") + ", so part of this passes by "
+                "construction." + ("" if spec.placebo else
+                f" The independent check is 2021→22, which the weights never saw: p = {r.heldout_p:.2f}."))
+else:
+    pre_help = (f"Joint test that the exposed–comparison gap was flat in {pre_years}. A failure means the "
+                "comparison group was already on a different path, so the estimate is not a credible causal effect.")
 c1, c2, c3, c4 = st.columns([1, 1.35, 0.8, 1.05])   # the interval is the longest number
 c1.metric(f"Effect on {OUTCOMES[outcome].lower()}", f"{r.pct:+.1f}%", help=f"Relative change, {unit_word}.")
 c2.metric("95% confidence interval", f"{r.pct_ci[0]:+.1f}% to {r.pct_ci[1]:+.1f}%",
-          help="Standard errors clustered by occupation.")
+          help=f"Standard errors clustered by {CLUSTERS[spec.cluster].lower()}. They treat the IPW weights as "
+               "known; the bootstrap in the Permutation & bootstrap tab also re-estimates the weights.")
 c3.metric("p-value", f"{r.p:.3f}")
-c4.metric(f"Pre-trend test (p = {r.pretrend_p:.2f})", "Pass" if pre_ok else "Fail",
-          help="Joint test that the exposed–comparison gap was flat in 2019, 2020 and 2021. "
-               "A failure means the comparison group was already on a different path, so the estimate "
-               "is not a credible causal effect.")
+c4.metric(f"Pre-trend test (p = {r.pretrend_p:.2f})" if testable else "Pre-trend test",
+          ("Pass" if pre_ok else "Fail") if testable else "Not testable", help=pre_help)
 
 sig = r.hi < 0 or r.lo > 0
+pre_phrase = ("the pre-2022 gaps stayed close to a straight line" if estimator == "trend"
+              else "pre-2022 trends were parallel")
 direction = "higher" if r.coef > 0 else "lower"
 if spec.placebo:
     verdict = ("A credible design should find nothing here, and it doesn't." if not sig else
                "The design finds an 'effect' of a fake 2021 release, so it is picking up pre-existing trends.")
+elif not testable:
+    verdict = "This design has no pre-release years to spare for a pre-trend test, so read it with care."
 elif not pre_ok:
     verdict = ("The comparison group was already moving differently before ChatGPT, so treat this estimate "
                "as descriptive, not causal.")
 elif sig:
     verdict = (f"{OUTCOMES[outcome]} in exposed occupations ended up {abs(r.pct):.1f}% {direction} than in "
-               "comparable occupations, and pre-2022 trends were parallel. That supports, but does not prove, a "
+               f"comparable occupations, and {pre_phrase}. That supports, but does not prove, a "
                "causal effect: shocks that hit the same white-collar jobs in 2023 cannot be ruled out.")
 else:
     verdict = (f"No detectable effect: the data rule out changes outside {r.pct_ci[0]:+.1f}% to "
-               f"{r.pct_ci[1]:+.1f}%, and pre-2022 trends were parallel.")
+               f"{r.pct_ci[1]:+.1f}%, and {pre_phrase}.")
 st.info(f"**{spec.label()}.** {verdict}  \n"
         f"Sample: {r.n_units} occupations" + (f" ({r.n_treated} exposed, {r.n_control} comparison)" if binary else "")
         + f", {r.n_obs:,} occupation-years.")
@@ -321,7 +376,7 @@ with st.expander("New here? A one-minute guide", expanded=ss.get("first_visit", 
         "**Try these:** each button sets up a view, and you can change anything from there.")
     cols = st.columns(len(PRESETS))
     blurbs = {"Preferred design": "Reweighted comparison: no employment effect.",
-              "Naive comparison": "A simple comparison 'finds' +6.6%, but fails the pre-trend test.",
+              "Naive comparison": "A simple comparison 'finds' +6.9%, but fails the pre-trend test.",
               "Placebo test": "Pretend ChatGPT came out in 2021. A good design finds nothing.",
               "Wage effect": "Pay in exposed jobs grew about 2% less."}
     for col, name in zip(cols, PRESETS):
@@ -334,20 +389,24 @@ def results_csv(spec: Spec, r) -> str:
     settings = {"outcome": OUTCOMES[spec.outcome], "estimator": ESTIMATORS[spec.estimator],
                 "treatment": TREATMENTS[spec.treatment], "exposure_index": MEASURES[spec.measure],
                 "first_post_year": spec.post_start, "placebo_2021": spec.placebo,
-                "dropped_job_families": "; ".join(MAJOR_GROUPS[g] for g in spec.exclude_majors) or "none"}
+                "dropped_job_families": "; ".join(MAJOR_GROUPS[g] for g in spec.exclude_majors) or "none",
+                "weighted_by_2019_employment": spec.emp_weighted, "clusters": CLUSTERS[spec.cluster],
+                "wages_2019_20_on_mb3_basis": spec.mb3_wages}
     if spec.estimator == "ipw":
         settings |= {"trim": spec.trim, "weight_cap_quantile": spec.cap or "none",
                      "propensity_covariates": "; ".join(spec.ps_covariates)}
     headline = {"effect_pct": round(r.pct, 4), "ci_low_pct": round(r.pct_ci[0], 4),
                 "ci_high_pct": round(r.pct_ci[1], 4), "coef_log_points": round(r.coef, 6),
                 "se_clustered": round(r.se, 6), "p_value": round(r.p, 6), "pretrend_p": round(r.pretrend_p, 6),
+                "heldout_2021_p": round(r.heldout_p, 6),
                 "occupations": r.n_units, "exposed": r.n_treated, "comparison": r.n_control,
                 "occupation_years": r.n_obs}
     top = pd.DataFrame({"field": list(settings) + list(headline),
                         "value": list(settings.values()) + list(headline.values())})
     ev = r.event.assign(gap_pct=to_pct(r.event.beta), ci_low_pct=to_pct(r.event.lo),
                         ci_high_pct=to_pct(r.event.hi)).round(4)
-    return (top.to_csv(index=False) + "\nevent study (gap vs. 2022)\n" +
+    base = 2020 if spec.placebo else 2022
+    return (top.to_csv(index=False) + f"\nevent study (gap vs. {base})\n" +
             ev[["year", "gap_pct", "ci_low_pct", "ci_high_pct"]].to_csv(index=False))
 
 
@@ -365,7 +424,7 @@ with dl:
                        file_name=f"ai_exposure_{OUT_CODE[spec.outcome]}_{spec.estimator}.csv", mime="text/csv")
 
 tabs = st.tabs(["Event study", "Raw trends", "Dose-response", "Balance & overlap", "By job family",
-                "Specification curve", "Permutation test", "Occupation explorer", "Method & caveats"])
+                "Specification curve", "Permutation & bootstrap", "Occupation explorer", "Method & caveats"])
 
 # ── 1. event study ──────────────────────────────────────────────────────────────────────────────
 with tabs[0]:
@@ -381,27 +440,30 @@ with tabs[0]:
         fig.add_trace(go.Scatter(x=ev0.year, y=to_pct(ev0.beta), mode="lines+markers", name="Simple TWFE DiD",
                                  line=dict(color=BLUE, width=2, dash="dash"), marker=dict(size=8, symbol="square"),
                                  hovertemplate="%{y:+.2f}%"))
-    if estimator == "trend":
-        pre = ev[ev.year <= 2022]
-        slope, icpt = np.polyfit(pre.year, pre.beta, 1)
-        fig.add_trace(go.Scatter(x=ev.year, y=to_pct(icpt + slope * ev.year), mode="lines",
-                                 name="Pre-2022 trend, extended", line=dict(color=GREEN, width=2, dash="dot"),
+    if estimator == "trend" and r.trend_line is not None:
+        tl = r.trend_line
+        fig.add_trace(go.Scatter(x=tl.year, y=to_pct(tl.fitted), mode="lines",
+                                 name="Pre-release trend, extended", line=dict(color=GREEN, width=2, dash="dot"),
                                  hovertemplate="%{y:+.2f}%"))
     fig.add_trace(go.Scatter(x=ev.year, y=to_pct(ev.beta), mode="lines+markers", name=ESTIMATORS[estimator],
                              line=dict(color=PURPLE, width=2), marker=dict(size=9, line=dict(color="white", width=2)),
                              customdata=np.c_[to_pct(ev.lo), to_pct(ev.hi)],
                              hovertemplate="%{y:+.2f}% (95% CI %{customdata[0]:+.2f} to %{customdata[1]:+.2f})"))
-    chatgpt_line(fig)
-    base_layout(fig, f"Exposed − comparison gap in {OUTCOMES[outcome].lower()}, relative to May 2022",
-                "Gap vs. 2022 (%)")
+    chatgpt_line(fig, placebo)
+    base_layout(fig, f"Exposed − comparison gap in {OUTCOMES[outcome].lower()}, relative to May "
+                     f"{2020 if placebo else 2022}",
+                f"Gap vs. {2020 if placebo else 2022} (%)")
     show(fig, ev.assign(**{c: to_pct(ev[c]) for c in ["beta", "lo", "hi"]})
          .rename(columns={"year": "Year", "beta": "Gap (%)", "lo": "95% CI low (%)", "hi": "95% CI high (%)"})
          .round(2))
     st.caption("Points left of the dashed line test the design: they should sit near zero. "
                "Points to the right trace the effect over time. Because each May estimate pools three years "
                "of surveys, a real effect should build gradually through 2024–25."
-               + (" With the linear-trend estimator, the effect is the distance between the purple points "
-                  "and the green line." if estimator == "trend" else ""))
+               + (" With the linear-trend estimator, the green line is fitted to the pre-release points only, and "
+                  "the effect is the average distance between the purple points and that line after the "
+                  "release." if estimator == "trend" else "")
+            + (" Placebo: the dashed line marks the fake 2021 release, so the gap is measured against May 2020."
+               if placebo else ""))
 
 # ── 2. raw trends ───────────────────────────────────────────────────────────────────────────────
 with tabs[1]:
@@ -409,10 +471,11 @@ with tabs[1]:
         st.write("Raw group trends need a binary treatment; pick a median, tercile or quarter split.")
     else:
         _, d = build_sample(get_panel(), spec)
-        w = d["weight"] if estimator == "ipw" else pd.Series(1.0, index=d.index)
+        w = d["weight"] if (estimator == "ipw" or spec.emp_weighted) else pd.Series(1.0, index=d.index)
         g = (d.assign(wy=d[outcome] * w, w=w).groupby(["year", "treat"])[["wy", "w"]].sum())
         m = (g["wy"] / g["w"]).unstack()
-        idx = 100 * np.exp(m - m.loc[2022])
+        base_yr = 2020 if placebo else 2022
+        idx = 100 * np.exp(m - m.loc[base_yr])
         fig = go.Figure()
         fig.add_trace(go.Scatter(x=idx.index, y=idx[1.0], name="Exposed", mode="lines+markers",
                                  line=dict(color=PINK, width=2), marker=dict(size=8), hovertemplate="%{y:.1f}"))
@@ -420,12 +483,13 @@ with tabs[1]:
         fig.add_trace(go.Scatter(x=idx.index, y=idx[0.0], name=lab, mode="lines+markers",
                                  line=dict(color=BLUE, width=2), marker=dict(size=8, symbol="square"),
                                  hovertemplate="%{y:.1f}"))
-        chatgpt_line(fig)
-        base_layout(fig, f"Average {OUTCOMES[outcome].lower()} per occupation (geometric mean), May 2022 = 100",
-                    "Index (2022 = 100)")
+        chatgpt_line(fig, placebo)
+        base_layout(fig, f"Average {OUTCOMES[outcome].lower()} per occupation (geometric mean), "
+                         f"May {base_yr} = 100", f"Index ({base_yr} = 100)")
         show(fig, pd.DataFrame({"Year": idx.index, "Exposed": idx[1.0].values, lab: idx[0.0].values}).round(1))
         st.caption("Nominal values. The comparison line is weighted when the IPW estimator is selected, so you "
-                   "can see the reweighting line the two groups up before 2022.")
+                   "can see the reweighting line the two groups up before 2022."
+                   + (" Both lines are weighted by 2019 employment." if spec.emp_weighted else ""))
 
 # ── 3. dose-response ────────────────────────────────────────────────────────────────────────────
 with tabs[2]:
@@ -459,10 +523,12 @@ with tabs[3]:
         st.write("Switch the estimator to **IPW-reweighted DiD** to see how reweighting balances the groups.")
     else:
         u = r.sample
-        bal = balance_table(u).rename_axis("Covariate").reset_index()
+        bal = balance_table(u, placebo=spec.placebo).rename_axis("Covariate").reset_index()
         st.write("How similar are the groups **before** ChatGPT? Standardized differences below 0.1 are "
-                 "conventionally treated as balanced. The two held-out rows were *not* used to build the "
-                 "weights, so balancing them is genuine evidence, not a mechanical result.")
+                 "conventionally treated as balanced. The matched rows are balanced largely by construction, "
+                 "since the weights are built from them."
+                 + ("" if spec.placebo else " The two held-out 2021→22 rows were *not* used to build the "
+                    "weights, so balance there is genuine evidence, not a mechanical result."))
         bal["Balanced after weighting?"] = np.where(bal["Std. diff (weighted)"].abs() < 0.1, "Yes", "No")
         st.dataframe(bal.round(3), width="stretch", hide_index=True)
         fig = go.Figure()
@@ -516,10 +582,11 @@ with tabs[4]:
 with tabs[5]:
     st.write("Every combination of exposure index × treatment split × estimator × start year, sorted from "
              "smallest to largest estimate. Each estimator has its own marker shape (circle, square, diamond, "
-             "triangle). Filled markers pass the pre-trend test (p > 0.10); hollow markers fail it and should "
-             "not be read causally.")
+             "triangle). Filled markers pass their pre-trend test (p > 0.10); hollow markers fail it, or have "
+             "no test, and should not be read causally. Linear-trend specs are judged by whether the pre-release "
+             "gap is a straight line, not whether it is flat.")
     with st.spinner("Estimating all specifications…"):
-        cv = run_curve(outcome, placebo)
+        cv = run_curve(outcome, placebo, spec.emp_weighted, spec.cluster, spec.mb3_wages)
     colors = {"ipw": PURPLE, "twfe": BLUE, "family": GREEN, "trend": PINK}
     shapes = {"ipw": "circle", "twfe": "square", "family": "diamond", "trend": "triangle-up"}   # not colour alone
     fig = go.Figure()
@@ -554,6 +621,7 @@ with tabs[5]:
 
 # ── 7. permutation test ─────────────────────────────────────────────────────────────────────────
 with tabs[6]:
+    st.subheader("Permutation test")
     st.write("A check that doesn't lean on standard-error formulas: randomly reshuffle which occupations "
              "count as exposed, re-run the whole design (including the reweighting), and see how often a "
              "fake assignment produces an estimate as large as the real one.")
@@ -573,9 +641,34 @@ with tabs[6]:
         show(fig, pd.DataFrame({"Statistic": ["Actual estimate", "Reshuffled: 2.5th percentile", "25th percentile",
                                               "Median", "75th percentile", "97.5th percentile", "Permutation p-value"],
                                 "Value": [round(r.pct, 2), *np.round(q, 2), round(pval, 3)]}))
-        st.write(f"Permutation p-value: **{pval:.3f}** "
-                 f"({'fewer than 1 in ' + str(len(draws)) if pval == 0 else f'{pval:.1%} of'} reshuffles "
-                 f"{'matched' if pval == 0 else 'were at least as extreme'}).")
+        st.write(f"Permutation p-value: **{pval:.3f}**. {int(round(pval * (len(draws) + 1))) - 1} of "
+                 f"{len(draws)} reshuffles were at least as extreme as the actual estimate; the actual assignment "
+                 "is counted as one more draw, so the p-value is never exactly zero.")
+
+    st.subheader("Bootstrap interval")
+    st.write("The headline interval treats the IPW weights as fixed. The bootstrap resamples occupations with "
+             "replacement and re-runs everything, including the propensity model, so its interval also "
+             "reflects uncertainty in the weights. It takes a minute or two.")
+    n_boot = st.select_slider("Bootstrap draws", [100, 200, 400], value=200)
+    if st.button("Run bootstrap"):
+        with st.spinner(f"Re-estimating {n_boot} times…"):
+            bse, bdraws = run_boot(spec_key(spec), n_boot)
+        blo, bhi = to_pct(np.percentile(bdraws, [2.5, 97.5]))
+        fig = go.Figure(go.Histogram(x=to_pct(bdraws), nbinsx=40, name="Bootstrap draws",
+                                     marker=dict(color=PURPLE, line=dict(color="white", width=1))))
+        fig.add_vline(x=r.pct, line=dict(color=PINK, width=3))
+        fig.add_annotation(x=r.pct, y=1, yref="paper", text=f"Estimate: {r.pct:+.2f}%", showarrow=False,
+                           xanchor="left", yanchor="top", font=dict(color=INK))
+        base_layout(fig, "Estimates across bootstrap resamples", "Count", height=340)
+        fig.update_layout(hovermode="closest", showlegend=False)
+        fig.update_xaxes(title="Effect (%)")
+        show(fig, pd.DataFrame({"Statistic": ["Estimate", "Analytic SE (log points)", "Bootstrap SE (log points)",
+                                              "Analytic 95% CI low (%)", "Analytic 95% CI high (%)",
+                                              "Bootstrap 95% CI low (%)", "Bootstrap 95% CI high (%)", "Draws used"],
+                                "Value": [round(r.pct, 2), round(r.se, 4), round(bse, 4), round(r.pct_ci[0], 2),
+                                          round(r.pct_ci[1], 2), round(blo, 2), round(bhi, 2), len(bdraws)]}))
+        st.write(f"Bootstrap 95% interval: **{blo:+.1f}% to {bhi:+.1f}%** (analytic: {r.pct_ci[0]:+.1f}% to "
+                 f"{r.pct_ci[1]:+.1f}%). Bootstrap SE {bse:.4f} vs. analytic {r.se:.4f}.")
 
 # ── 8. occupation explorer ──────────────────────────────────────────────────────────────────────
 with tabs[7]:

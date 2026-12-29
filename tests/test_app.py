@@ -18,7 +18,7 @@ def headline(app):
 
 def test_default_is_preferred_spec(at):
     h = headline(at)
-    assert h["Effect on employment"] == "+1.6%"
+    assert h["Effect on employment"] == "+1.9%"
     assert next(v for k, v in h.items() if k.startswith("Pre-trend")) == "Pass"
 
 
@@ -41,7 +41,7 @@ def test_reset_restores_default(at):
     reset = next(b for b in at.button if b.label.startswith("Reset"))
     reset.click().run()
     assert not at.exception
-    assert headline(at)["Effect on employment"] == "+1.6%"
+    assert headline(at)["Effect on employment"] == "+1.9%"
 
 
 def test_settings_are_written_to_the_url(at):
@@ -68,3 +68,23 @@ def test_preset_buttons(at):
     next(b for b in at.button if b.label == "Wage effect").click().run()
     assert at.toggle("placebo").value is False
     assert at.radio("outcome").value == "log_wage"
+
+
+def test_weighting_and_clustering_controls(at):
+    at.toggle("emp_weighted").set_value(True).run()
+    at.selectbox("cluster").set_value("minor").run()
+    at.toggle("mb3_wages").set_value(True).run()
+    assert not at.exception, at.exception
+    q = {k: v[0] if isinstance(v, list) else v for k, v in at.query_params.items()}
+    assert q["ew"] == "1" and q["cl"] == "minor" and q["mb3"] == "1"
+    next(b for b in at.button if b.label.startswith("Reset")).click().run()
+    assert at.toggle("emp_weighted").value is False and at.selectbox("cluster").value == "unit"
+    assert at.toggle("mb3_wages").value is False
+
+
+def test_trend_placebo_says_not_testable():
+    app = st_testing.AppTest.from_file(APP, default_timeout=300)
+    app.query_params.update({"est": "trend", "placebo": "1"})
+    app.run()
+    assert not app.exception, app.exception
+    assert next(v for k, v in headline(app).items() if k.startswith("Pre-trend")) == "Not testable"
