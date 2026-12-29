@@ -471,13 +471,20 @@ with tabs[0]:
                              customdata=np.c_[to_pct(ev.lo), to_pct(ev.hi)],
                              hovertemplate="%{y:+.2f}% (95% CI %{customdata[0]:+.2f} to %{customdata[1]:+.2f})"))
     chatgpt_line(fig, placebo)
+    # every line and the CI meet here by construction: each year is measured against this one
+    fig.add_annotation(x=2020 if placebo else 2022, y=0, text="Reference year<br>(set to 0)", showarrow=True,
+                       arrowhead=0, arrowwidth=1, arrowcolor=MUTED, ax=0, ay=48, font=dict(size=11, color=MUTED),
+                       bgcolor="rgba(255,255,255,0.85)", borderpad=2)
     base_layout(fig, f"Exposed − comparison gap in {OUTCOMES[outcome].lower()}, relative to May "
                      f"{2020 if placebo else 2022}",
                 f"Gap vs. {2020 if placebo else 2022} (%)")
     show(fig, ev.assign(**{c: to_pct(ev[c]) for c in ["beta", "lo", "hi"]})
          .rename(columns={"year": "Year", "beta": "Gap (%)", "lo": "95% CI low (%)", "hi": "95% CI high (%)"})
          .round(2))
-    st.caption("Points left of the dashed line test the design: they should sit near zero. "
+    st.caption(f"Every line, and the confidence band, meets at 0 in May {2020 if placebo else 2022} because each "
+               "year is measured against that year. That is a choice of reference point, not a sign the groups were "
+               "equal then. "
+               "Points left of the dashed line test the design: they should sit near zero. "
                "Points to the right trace the effect over time. Because each May estimate pools three years "
                "of surveys, a real effect should build gradually through 2024–25."
                + (" With the linear-trend estimator, the green line is fitted to the pre-release points only, and "
